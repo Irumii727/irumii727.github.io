@@ -276,6 +276,101 @@ export async function renderDevlog() {
   }
 }
 
+// ---------------- Credits (afterword) ----------------
+// Built automatically from config.js, so every song, game and project you add gets credited.
+const FONTS = [
+  { name: "Dela Gothic One", by: "artakana" },
+  { name: "Bangers", by: "Vernon Adams" },
+  { name: "Zen Kaku Gothic New", by: "Yoshimichi Ohira" },
+  { name: "DM Mono", by: "Colophon Foundry" },
+];
+
+const link = (text, url) => (url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text));
+const isPlaceholder = (s) => /placeholder/i.test(s || "");
+
+function creditList(items) {
+  const real = items.filter((x) => x && !isPlaceholder(x.main) && !isPlaceholder(x.sub));
+  if (!real.length) return `<p class="muted small">Nothing here yet.</p>`;
+  return `<ul class="credit-list">${real.map((x) => `<li><b>${x.mainHTML ?? esc(x.main)}</b><span>${x.subHTML ?? esc(x.sub)}</span></li>`).join("")}</ul>`;
+}
+
+export async function renderCredits() {
+  const me = SITE.name;
+  const contact = `https://github.com/${SITE.githubUser}`;
+
+  const music = creditList(SITE.music.map((t) => ({
+    main: t.title,
+    mainHTML: link(t.title, t.url),
+    sub: t.rights || `by ${t.artist}. © ${t.artist === me ? me : `${t.artist} and their label`}.`,
+  })));
+
+  const games = creditList(SITE.games.map((g) => ({
+    main: g.title,
+    sub: `© ${g.by || "its developer and publisher"}.${g.image ? " Screenshot taken by me while playing." : ""}`,
+  })));
+
+  const work = creditList(SITE.workshop.map((w) => ({
+    main: w.title,
+    mainHTML: link(w.title, w.url),
+    sub: w.credit || `My own work. © ${me}.`,
+  })));
+
+  const extra = (SITE.credits || []).filter((c) => !isPlaceholder(c.what));
+
+  $("#credits-body").innerHTML = `
+    <div class="panel pad credits-note">
+      <p><b>This is a personal, non-commercial fan site.</b> All anime, manga, games, music, characters, logos and cover art shown here
+      belong to their respective creators and rights holders. I don't claim any of it as mine unless it's marked as my own work.</p>
+      <p>If you own something on this site and want it credited differently or taken down,
+      <a href="${esc(contact)}" target="_blank" rel="noopener">reach me on GitHub</a> and I'll fix it right away.</p>
+    </div>
+
+    <div class="credits-grid">
+      <section class="panel pad">
+        <h4 class="sfx-title small">ANIME &amp; MANGA</h4>
+        <p class="small">Titles, cover art and list data come from <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a>.
+        Cover art © its respective studios, publishers and artists.</p>
+        <div id="credits-anilist"><p class="muted small">loading titles…</p></div>
+      </section>
+      <section class="panel pad"><h4 class="sfx-title small">MUSIC</h4>${music}</section>
+      <section class="panel pad"><h4 class="sfx-title small">GAMES</h4>${games}</section>
+      <section class="panel pad"><h4 class="sfx-title small">WORKSHOP</h4>${work}</section>
+      ${extra.length ? `<section class="panel pad"><h4 class="sfx-title small">OTHER CREDITS</h4>${creditList(extra.map((c) => ({
+        main: c.what, sub: `© ${c.owner}${c.license ? ` · ${c.license}` : ""}`, subHTML: `© ${link(c.owner, c.url)}${c.license ? ` · ${esc(c.license)}` : ""}`,
+      })))}</section>` : ""}
+      <section class="panel pad">
+        <h4 class="sfx-title small">BUILT WITH</h4>
+        <ul class="credit-list">
+          ${FONTS.map((f) => `<li><b>${link(f.name, `https://fonts.google.com/specimen/${f.name.replace(/ /g, "+")}`)}</b><span>font by ${esc(f.by)}, SIL Open Font License, via Google Fonts</span></li>`).join("")}
+          <li><b>${link("AniList API", "https://docs.anilist.co")}</b><span>live anime &amp; manga data</span></li>
+          <li><b>${link("GitHub REST API", "https://docs.github.com/rest")}</b><span>High Scores data</span></li>
+          <li><b>${link("GitHub Chart API", "https://ghchart.rshah.org")}</b><span>contribution chart image</span></li>
+          <li><b>${link("GitHub Pages", "https://pages.github.com")}</b><span>hosting</span></li>
+        </ul>
+      </section>
+      <section class="panel pad">
+        <h4 class="sfx-title small">ORIGINAL TO THIS SITE</h4>
+        <ul class="credit-list">
+          <li><b>Inku (the mascot)</b><span>original character drawn in code. © ${esc(me)}</span></li>
+          <li><b>Beat, sound effects &amp; guitar sounds</b><span>synthesized live in your browser. © ${esc(me)}</span></li>
+          <li><b>Design &amp; code</b><span>© ${esc(me)}, vibe-coded with help from Claude (AI)</span></li>
+        </ul>
+      </section>
+    </div>`;
+
+  try {
+    const { anime, manga } = await loadAniList();
+    const titles = [...anime.slice(0, 6), ...manga.slice(0, 6)].map((e) => e.media);
+    $("#credits-anilist").innerHTML = creditList(titles.map((m) => ({
+      main: m.title.english || m.title.romaji,
+      mainHTML: link(m.title.english || m.title.romaji, m.siteUrl),
+      sub: "© its original creator, studio and publisher",
+    })));
+  } catch {
+    $("#credits-anilist").innerHTML = `<p class="muted small">Couldn't reach AniList right now. All titles © their respective owners.</p>`;
+  }
+}
+
 // ---------------- Omake (secret) ----------------
 export function renderOmake() {
   $("#omake-body").innerHTML = `

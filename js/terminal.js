@@ -27,7 +27,7 @@ const COMMANDS = {
   help: () => {
     print("commands:");
     print("  whoami · watching · reading · stats · chapters · goto <n>");
-    print("  play · stop · achievements · socials · hello · clear · exit");
+    print("  play · stop · achievements · socials · credits · hello · clear · exit");
     print("  …and a few secret ones.");
   },
   whoami: () => {
@@ -71,6 +71,7 @@ const COMMANDS = {
   stop: () => { setSound(false); inku("beat OFF. Silence is also music."); },
   achievements: () => ACHIEVEMENTS.forEach((a) => print(`  ${has(a.id) ? "★ " + a.name : "☆ ???"}`)),
   socials: () => SITE.socials.forEach((s) => print(`  ${s.label}: ${s.url}`)),
+  credits: () => { location.hash = "credits"; close(); },
   hello: () => inku("Hiii! Welcome to Irumii's place!"),
   hi: () => COMMANDS.hello(),
   date: () => print(new Date().toString()),

@@ -780,6 +780,21 @@ main { max-width: 1180px; margin: 0 auto; padding: 26px 20px 140px; }
 .omake-note { transform: rotate(var(--tilt)); }
 .sfx-small { font-family: var(--f-sfx); color: var(--accent); font-size: 1.2rem; letter-spacing: 0.05em; }
 
+/* ---------- Credits ---------- */
+.credits-note { margin-bottom: 28px; border-left: 10px solid var(--accent); }
+.credits-note p { margin: 0 0 8px; }
+.credits-note p:last-child { margin: 0; }
+.credits-note a, .credits-grid a { color: var(--accent); font-weight: 700; }
+.credits-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; align-items: start; }
+.credits-grid > section > p { margin: 0 0 10px; }
+.credit-list { list-style: none; padding: 0; margin: 0; }
+.credit-list li { display: grid; gap: 1px; padding: 7px 0; border-bottom: 2px dashed rgba(17, 17, 17, 0.18); }
+.credit-list li:last-child { border-bottom: 0; }
+.credit-list b { font-weight: 900; }
+.credit-list span { font-size: 0.82rem; color: var(--muted); }
+.chapnav a.nav-credits { margin-left: 6px; border-style: dashed; }
+.footer a { color: var(--accent); }
+
 .footer { position: relative; z-index: 1; text-align: center; font-size: 0.8rem; padding: 0 0 40px; color: var(--muted); }
 
 /* =====================================================================

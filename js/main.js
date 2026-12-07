@@ -8,7 +8,7 @@ import { mountMascot, bob, jump, say, setSecret, POKES } from "./mascot.js";
 import { unlock, has, renderList, toast } from "./achievements.js";
 import { renderAniList } from "./anilist.js";
 import { renderGitHub } from "./github.js";
-import { CHAPTERS, chapterHead, renderTOC, renderProfile, renderMusic, renderGames, renderWorkshop, renderDevlog, renderOmake } from "./pages.js";
+import { CHAPTERS, chapterHead, renderTOC, renderProfile, renderMusic, renderGames, renderWorkshop, renderDevlog, renderOmake, renderCredits } from "./pages.js";
 import { initTerminal, toggle as toggleTerminal } from "./terminal.js";
 
 document.documentElement.style.setProperty("--spb", `${secondsPerBeat}s`);
@@ -93,6 +93,7 @@ const RENDER = {
   ch6: () => renderDevlog().then(() => unlock("reader")),
   ch7: renderGitHub,
   omake: renderOmake,
+  credits: renderCredits,
 };
 
 CHAPTERS.forEach((ch) => {
@@ -104,7 +105,8 @@ function buildNav() {
   $("#chapnav").innerHTML =
     `<a href="#toc" data-id="toc">Contents</a>` +
     CHAPTERS.filter((c) => !c.secret || has("konami"))
-      .map((c) => `<a href="#${c.id}" data-id="${c.id}" title="${c.title}">Ch.${c.no}</a>`).join("");
+      .map((c) => `<a href="#${c.id}" data-id="${c.id}" title="${c.title}">Ch.${c.no}</a>`).join("") +
+    `<a href="#credits" data-id="credits" class="nav-credits">Credits</a>`;
 }
 buildNav();
 

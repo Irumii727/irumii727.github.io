@@ -85,6 +85,16 @@ workshop: [
 
 **Text** (Ch.2): `bio`, `playerClass`, `stats` (levels out of 10), `likes` and `socials` are all plain text in the same file.
 
+## Step 4b: Give credit
+
+The **Credits** page (last link in the nav bar) builds itself from `config.js`:
+- **Songs** credit their `artist`. Add `rights: "© 2024 Label"` for a more exact line.
+- **Games:** add `by: "Developer name"`.
+- **Workshop:** shows as your own work unless you add `credit: "Model by X"`.
+- **Anything else** you used that isn't yours (art, sounds, a font) goes in `credits` at the bottom of the file, with the owner and a link.
+
+Credit is good practice, but it doesn't give you permission. Only upload files you made or are allowed to use, and link or embed everything else.
+
 ## Step 5: Check the preview
 
 Save (**Ctrl+S**). Live Server reloads, so press START and go to the chapter you changed.
