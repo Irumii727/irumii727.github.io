@@ -7,7 +7,7 @@
 export const SITE = {
   name: "Irumii",
   tagline: "anime · manga · guitar · games · vibe-code",
-  githubUser: "cgiocado",
+  githubUser: "Irumii727",
   anilistUser: "IrumiiCh",
   // AniList titles marked 18+ are hidden from the public site. Set to true to show them.
   showAdult: false,
@@ -33,7 +33,7 @@ export const SITE = {
   ],
   likes: ["Anime binges", "Manga marathons", "Guitar riffs", "Rhythm games", "Game dev", "3D art", "Video edits"],
   socials: [
-    { label: "GitHub", url: "https://github.com/cgiocado" },
+    { label: "GitHub", url: "https://github.com/Irumii727" },
     { label: "AniList", url: "https://anilist.co/user/IrumiiCh/" },
   ],
 
@@ -63,7 +63,7 @@ export const SITE = {
     { title: "Roblox project (placeholder)", type: "GAME DEV", desc: "A game I'm building. Add a screenshot and link here.", url: "" },
     { title: "Blender render (placeholder)", type: "3D", desc: "A 3D scene or model I made.", url: "" },
     { title: "Video edit (placeholder)", type: "VIDEO", desc: "An edit, AMV or clip I cut.", url: "" },
-    { title: "This website", type: "VIBE-CODE", desc: "Manga-ink rhythm site, built with AI in VS Code.", url: "https://github.com/cgiocado/cgiocado.github.io" },
+    { title: "This website", type: "VIBE-CODE", desc: "Manga-ink rhythm site, built with AI in VS Code.", url: "https://github.com/Irumii727/irumii727.github.io" },
   ],
 
   // ---------- Bonus: Omake (unlocked by the Konami code) ----------

@@ -53,7 +53,7 @@ export async function renderGitHub() {
       <div class="score-row">
         <div class="score-card main"><span>SCORE</span><b class="mono">${score}</b></div>
         <div class="score-card"><span>COMBO</span><b>${c}<small>days</small></b></div>
-        <div class="score-card"><span>RANK</span><b class="accent">${rank}</b></div>
+        <div class="score-card"><span>RANK</span><b>${rank}</b></div>
         <div class="score-card"><span>PUBLIC REPOS</span><b>${user.public_repos}</b></div>
         <div class="score-card"><span>ACTIVE DAYS</span><b>${activeDays}<small>recent</small></b></div>
         <div class="score-card"><span>PUSHES</span><b>${pushes}<small>recent</small></b></div>

@@ -4,7 +4,7 @@
 import { SITE } from "./config.js";
 import { $, $$ } from "./util.js";
 import { onBeat, nearestBeat, secondsPerBeat, setSound, isSoundOn, soundPreferred, sfx, audio } from "./beat.js";
-import { mountMascot, bob, say, setSecret, POKES } from "./mascot.js";
+import { mountMascot, bob, jump, say, setSecret, POKES } from "./mascot.js";
 import { unlock, has, renderList, toast } from "./achievements.js";
 import { renderAniList } from "./anilist.js";
 import { renderGitHub } from "./github.js";
@@ -23,7 +23,7 @@ onBeat((n) => {
   document.body.classList.remove("beat", "beat-strong");
   void document.body.offsetWidth;
   document.body.classList.add(n % 4 === 0 ? "beat-strong" : "beat");
-  bob();
+  bob(n);
   const ring = $("#beat-ring");
   if (ring && !$("#title").hidden) {
     ring.classList.remove("go");
@@ -56,7 +56,7 @@ function judge() {
   j.className = `judge show ${kind.toLowerCase()}`;
   j.style.setProperty("--r", `${(Math.random() * 14 - 7).toFixed(1)}deg`);
   $("#combo").textContent = combo > 1 ? `${combo} COMBO` : "";
-  if (kind === "PERFECT") unlock("perfect");
+  if (kind === "PERFECT") { unlock("perfect"); jump($("#cover-mascot")); }
   if (combo === 16) { unlock("combo"); say("SIXTEEN?! You've got rhythm!"); }
 }
 

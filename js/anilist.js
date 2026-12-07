@@ -116,14 +116,17 @@ export async function renderAniList() {
     const top = [...genres.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
     const max = top[0]?.[1] || 1;
     $("#al-genres").innerHTML = top.length
-      ? top.map(([g, c], i) => `<span class="genre-sfx" style="--s:${(0.9 + (c / max) * 1.4).toFixed(2)};--r:${(i % 2 ? 1 : -1) * (2 + (i % 3) * 2)}deg">${esc(g)}!</span>`).join("")
+      ? top.map(([g, c], i) => `
+          <div class="genre" style="--s:${(1 + (c / max) * 0.9).toFixed(2)};--r:${(i % 2 ? 1 : -1) * (1 + (i % 3))}deg;--y:${(i % 3) * 3 - 3}px">
+            <span class="genre-sfx">${esc(g)}!</span><small>${c} titles</small>
+          </div>`).join("")
       : `<span class="muted">Genres show up once the list grows.</span>`;
 
     $("#al-activity").innerHTML = activity.length
       ? activity.map((a) => {
           const verb = STATUS_VERB[a.status] || a.status;
           const prog = a.progress ? ` ${esc(a.progress)}` : "";
-          return `<li><span class="when">${ago(a.createdAt)}</span> ${esc(verb)}${prog} of <a href="${esc(a.media.siteUrl)}" target="_blank" rel="noopener">${esc(title(a.media))}</a></li>`;
+          return `<li><span class="when">${ago(a.createdAt)}</span> ${esc(verb)}${prog}${prog ? " of" : ""} <a href="${esc(a.media.siteUrl)}" target="_blank" rel="noopener">${esc(title(a.media))}</a></li>`;
         }).join("")
       : `<li class="muted">No recent activity yet.</li>`;
 

@@ -93,10 +93,22 @@ function all(cls, on) {
   }, 2200 + Math.random() * 3200);
 })();
 
-export function bob() {
+/** Called on every beat: bob, tilt the head left/right, pump arms on the strong beat. */
+export function bob(n = 0) {
   all("bob", false);
-  void document.body.offsetWidth; // restart CSS animation
+  all("pump", false);
+  void document.body.offsetWidth; // restart CSS animations
   all("bob", true);
+  all("tilt-l", n % 2 === 0);
+  all("tilt-r", n % 2 !== 0);
+  if (n % 4 === 0) all("pump", true);
+}
+
+/** Little hop (used for PERFECT hits on the title screen). */
+export function jump(el) {
+  el.classList.remove("jump");
+  void el.offsetWidth;
+  el.classList.add("jump");
 }
 
 export function setSecret(on) {

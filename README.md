@@ -2,7 +2,7 @@
 
 My personal site: a manga-ink rhythm game about me. Live anime and manga progress from AniList, a mascot named Inku, a playable guitar, a `~` terminal, achievements and secrets.
 
-**Live:** https://cgiocado.github.io
+**Live:** https://irumii727.github.io
 
 ## Run it locally (VS Code)
 

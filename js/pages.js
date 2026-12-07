@@ -207,8 +207,8 @@ export function renderWorkshop() {
   $("#workshop").innerHTML = `
     <p class="muted">Click a card to unlock it.</p>
     <div class="work-grid">
-      ${SITE.workshop.map((w) => `
-        <button class="work-card">
+      ${SITE.workshop.map((w, i) => `
+        <button class="work-card" style="--i:${i}">
           <div class="work-inner">
             <div class="work-front panel"><span class="lock">?</span><span class="mono">LOCKED · ${esc(w.type)}</span></div>
             <div class="work-back panel">
@@ -234,7 +234,7 @@ export async function renderDevlog() {
   const box = $("#devlog");
   try {
     posts = await fetch("devlog/posts.json", { cache: "no-cache" }).then((r) => r.json());
-    posts.sort((a, b) => (a.date < b.date ? 1 : -1));
+    posts.sort((a, b) => b.date.localeCompare(a.date) || b.version.localeCompare(a.version, undefined, { numeric: true }));
     const bodies = await Promise.all(posts.map((p) => fetch(`devlog/${p.file}`, { cache: "no-cache" }).then((r) => r.text())));
     box.innerHTML = posts.map((p, i) => `
       <article class="patch panel pad">
