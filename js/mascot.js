@@ -1,0 +1,133 @@
+// =====================================================================
+//  Inku — the site's original ink mascot. Drawn 100% in SVG code.
+//  .blink closes the eyes, .talk opens the mouth, .secret adds the
+//  bonus outfit (unlocked by the Konami code).
+// =====================================================================
+
+const SVG = `
+<svg class="inku" viewBox="0 0 200 245" role="img" aria-label="Inku, the site mascot">
+  <defs>
+    <pattern id="tone" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.3" fill="#111"/>
+    </pattern>
+  </defs>
+  <ellipse cx="100" cy="238" rx="54" ry="6" fill="url(#tone)"/>
+  <g class="inku-body">
+    <!-- legs -->
+    <rect x="76" y="214" width="18" height="22" rx="8" fill="#fff" stroke="#111" stroke-width="5"/>
+    <rect x="106" y="214" width="18" height="22" rx="8" fill="#fff" stroke="#111" stroke-width="5"/>
+    <!-- hoodie -->
+    <path d="M62 160 Q54 196 60 222 L140 222 Q146 196 138 160 Z" fill="#fff" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M60 200 Q100 210 140 200 L140 222 L60 222 Z" fill="url(#tone)"/>
+    <text x="100" y="206" text-anchor="middle" font-size="26" fill="var(--accent,#e8202a)" font-family="serif">♪</text>
+    <!-- arms -->
+    <g class="inku-arm-l"><ellipse cx="54" cy="188" rx="11" ry="18" fill="#fff" stroke="#111" stroke-width="5" transform="rotate(18 54 188)"/></g>
+    <g class="inku-arm-r"><ellipse cx="146" cy="188" rx="11" ry="18" fill="#fff" stroke="#111" stroke-width="5" transform="rotate(-18 146 188)"/></g>
+    <!-- scarf -->
+    <path d="M120 168 L134 206 L114 199 Z" fill="var(--accent,#e8202a)" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M62 156 Q100 174 138 156 L138 169 Q100 188 62 169 Z" fill="var(--accent,#e8202a)" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <g class="inku-head">
+    <circle cx="100" cy="100" r="66" fill="#fff" stroke="#111" stroke-width="5"/>
+    <!-- side locks -->
+    <path d="M35 98 Q28 142 46 154 L48 116 Z" fill="#111"/>
+    <path d="M165 98 Q172 142 154 154 L152 116 Z" fill="#111"/>
+    <!-- hair + bangs -->
+    <path d="M30 112 C22 58 60 22 100 24 C140 22 178 58 170 112 L160 86 L150 100 L142 74 L128 92 L118 68 L104 90 L92 66 L80 92 L70 72 L58 98 L48 82 L40 104 Z" fill="#111"/>
+    <path d="M58 50 Q74 38 90 40" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M100 26 C94 4 120 0 117 16" stroke="#111" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <!-- secret outfit: cat ears + headband -->
+    <g class="inku-secret">
+      <path d="M46 60 L36 10 L82 38 Z" fill="#111"/>
+      <path d="M50 50 L44 22 L70 39 Z" fill="var(--accent,#e8202a)"/>
+      <path d="M154 60 L164 10 L118 38 Z" fill="#111"/>
+      <path d="M150 50 L156 22 L130 39 Z" fill="var(--accent,#e8202a)"/>
+      <path d="M38 78 Q100 56 162 78 L160 90 Q100 70 40 90 Z" fill="var(--accent,#e8202a)" stroke="#111" stroke-width="3"/>
+      <text x="100" y="84" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="sans-serif">INK</text>
+    </g>
+    <!-- headphones -->
+    <path d="M30 104 C24 26 176 26 170 104" stroke="#111" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <path d="M30 104 C24 26 176 26 170 104" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="16" y="92" width="24" height="42" rx="11" fill="#fff" stroke="#111" stroke-width="5"/>
+    <circle cx="28" cy="113" r="6" fill="var(--accent,#e8202a)"/>
+    <rect x="160" y="92" width="24" height="42" rx="11" fill="#fff" stroke="#111" stroke-width="5"/>
+    <circle cx="172" cy="113" r="6" fill="var(--accent,#e8202a)"/>
+    <!-- eyes -->
+    <g class="inku-eye" style="transform-origin:78px 118px">
+      <ellipse cx="78" cy="118" rx="10" ry="15" fill="#111"/>
+      <circle cx="74" cy="111" r="4.2" fill="#fff"/><circle cx="81" cy="124" r="2" fill="#fff"/>
+    </g>
+    <g class="inku-eye" style="transform-origin:122px 118px">
+      <ellipse cx="122" cy="118" rx="10" ry="15" fill="#111"/>
+      <circle cx="118" cy="111" r="4.2" fill="#fff"/><circle cx="125" cy="124" r="2" fill="#fff"/>
+    </g>
+    <!-- blush -->
+    <g stroke="var(--accent,#e8202a)" stroke-width="2.5" stroke-linecap="round">
+      <path d="M58 138 l5 -6 M65 139 l5 -6 M72 140 l5 -6"/>
+      <path d="M124 140 l5 -6 M131 139 l5 -6 M138 138 l5 -6"/>
+    </g>
+    <!-- mouth -->
+    <path class="inku-mouth-closed" d="M93 141 Q96.5 146 100 141 Q103.5 146 107 141" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse class="inku-mouth-open" cx="100" cy="144" rx="6" ry="6" fill="#111"/>
+  </g>
+</svg>`;
+
+const mounted = [];
+
+export function mountMascot(el) {
+  el.innerHTML = SVG;
+  mounted.push(el);
+  return el;
+}
+
+function all(cls, on) {
+  mounted.forEach((el) => el.classList.toggle(cls, on));
+}
+
+// natural blinking
+(function blinkLoop() {
+  setTimeout(() => {
+    all("blink", true);
+    setTimeout(() => all("blink", false), 140);
+    blinkLoop();
+  }, 2200 + Math.random() * 3200);
+})();
+
+export function bob() {
+  all("bob", false);
+  void document.body.offsetWidth; // restart CSS animation
+  all("bob", true);
+}
+
+export function setSecret(on) {
+  all("secret", on);
+}
+
+// ---------------- speech bubble ----------------
+let bubbleTimer = null;
+let talkTimer = null;
+
+export function say(text, ms) {
+  const bubble = document.getElementById("bubble");
+  if (!bubble) return;
+  bubble.textContent = text;
+  bubble.classList.add("show");
+  const dur = ms ?? Math.min(9000, 2200 + text.length * 55);
+  clearTimeout(bubbleTimer);
+  clearInterval(talkTimer);
+  let open = false;
+  talkTimer = setInterval(() => all("talk", (open = !open)), 120);
+  setTimeout(() => { clearInterval(talkTimer); all("talk", false); }, Math.min(dur, 300 + text.length * 40));
+  bubbleTimer = setTimeout(() => bubble.classList.remove("show"), dur);
+}
+
+export const POKES = [
+  "Hey! That tickles!",
+  "I'm Inku. I'm made of pure ink and JavaScript.",
+  "Psst… press ~ to open the terminal.",
+  "Have you tried tapping SPACE to the beat?",
+  "Irumii is probably reading manga right now.",
+  "No spoilers, please. I'm still on that arc.",
+  "↑ ↑ ↓ ↓ … I forget the rest. Do you know it?",
+  "Okay, okay, I'm awake!",
+];

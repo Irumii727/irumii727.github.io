@@ -1,0 +1,256 @@
+// =====================================================================
+//  Chapters 2–6 + Omake: built from js/config.js and the devlog folder.
+// =====================================================================
+import { SITE } from "./config.js";
+import { $, $$, esc, markdown } from "./util.js";
+import { guitarNote, setSound, isSoundOn } from "./beat.js";
+import { say } from "./mascot.js";
+import { unlock } from "./achievements.js";
+import { loadAniList } from "./anilist.js";
+
+// The chapter list drives the nav bar, the contents page and the terminal.
+export const CHAPTERS = [
+  { id: "ch1", no: "1", title: "Now Watching / Reading", bpm: 140, stars: 5 },
+  { id: "ch2", no: "2", title: "Player Profile", bpm: 100, stars: 2 },
+  { id: "ch3", no: "3", title: "Music & Guitar", bpm: 128, stars: 4 },
+  { id: "ch4", no: "4", title: "Game Room", bpm: 150, stars: 4 },
+  { id: "ch5", no: "5", title: "Workshop", bpm: 110, stars: 3 },
+  { id: "ch6", no: "6", title: "Patch Notes", bpm: 90, stars: 2 },
+  { id: "ch7", no: "7", title: "High Scores", bpm: 170, stars: 5 },
+  { id: "omake", no: "EX", title: "Omake (Bonus Track)", bpm: 999, stars: 6, secret: true },
+];
+
+const stars = (n) => "★".repeat(Math.min(n, 5)) + "☆".repeat(Math.max(0, 5 - n)) + (n > 5 ? "+" : "");
+
+export function chapterHead(ch) {
+  return `
+    <header class="chapter-head">
+      <span class="chapter-no">CHAPTER ${esc(ch.no)}</span>
+      <h2>${esc(ch.title)}</h2>
+      <span class="chapter-meta mono">BPM ${ch.bpm} · ${stars(ch.stars)}</span>
+    </header>`;
+}
+
+// ---------------- contents page ----------------
+export function renderTOC(showSecret) {
+  $("#toc-list").innerHTML = CHAPTERS.filter((c) => !c.secret || showSecret)
+    .map((c) => `
+      <li><a href="#${c.id}">
+        <span class="toc-no">${esc(c.no)}</span>
+        <span class="toc-title">${esc(c.title)}</span>
+        <span class="toc-dots"></span>
+        <span class="toc-meta mono">BPM ${c.bpm} ${stars(c.stars)}</span>
+      </a></li>`).join("");
+}
+
+// ---------------- Ch.2 profile ----------------
+export async function renderProfile() {
+  const bars = (list) =>
+    list.map((s) => `
+      <div class="stat">
+        <span>${esc(s.label)}</span>
+        <div class="tonebar"><span style="width:${Math.min(100, s.level * 10)}%"></span></div>
+        <b class="mono">Lv.${s.level}</b>
+      </div>`).join("");
+
+  $("#profile").innerHTML = `
+    <div class="profile-card panel">
+      <div class="avatar-frame"><img id="profile-avatar" alt="Irumii's avatar" hidden><div id="profile-avatar-fallback" class="avatar-fallback">I</div></div>
+      <div class="profile-main">
+        <h3 class="profile-name">${esc(SITE.name)}</h3>
+        <p class="profile-class mono">CLASS: ${esc(SITE.playerClass)}</p>
+        <div class="speech panel">${esc(SITE.bio)}</div>
+        <div class="stats" id="stat-bars">${bars(SITE.stats)}</div>
+      </div>
+    </div>
+    <div class="profile-side">
+      <div class="panel pad"><h4 class="sfx-title small">LIKES</h4><div class="chips">${SITE.likes.map((l) => `<span class="chip">${esc(l)}</span>`).join("")}</div></div>
+      <div class="panel pad"><h4 class="sfx-title small">FIND ME</h4><div class="chips">${SITE.socials.map((s) => `<a class="chip link" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)} →</a>`).join("")}</div></div>
+    </div>`;
+
+  try {
+    const { user } = await loadAniList();
+    const img = $("#profile-avatar");
+    img.src = user.avatar.large;
+    img.hidden = false;
+    $("#profile-avatar-fallback").remove();
+    const a = user.statistics.anime.count;
+    const m = user.statistics.manga.count;
+    const lvl = (n) => Math.max(1, Math.min(10, Math.round(Math.log2(n + 1) * 1.3)));
+    $("#stat-bars").innerHTML = bars([{ label: `Anime (${a})`, level: lvl(a) }, { label: `Manga (${m})`, level: lvl(m) }, ...SITE.stats]);
+  } catch {}
+}
+
+// ---------------- Ch.3 music & guitar ----------------
+const STRINGS = [
+  { name: "e", freq: 329.63 },
+  { name: "B", freq: 246.94 },
+  { name: "G", freq: 196.0 },
+  { name: "D", freq: 146.83 },
+  { name: "A", freq: 110.0 },
+  { name: "E", freq: 82.41 },
+];
+const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const noteName = (f) => NOTE_NAMES[(Math.round(12 * Math.log2(f / 440)) + 69) % 12];
+const FRETS = 12;
+let notesPlayed = 0;
+
+export function renderMusic() {
+  const tracks = [{ title: "Irumii's Theme (this site's beat)", artist: "Inku", url: "", theme: true }, ...SITE.music];
+  $("#music").innerHTML = `
+    <div class="deck panel">
+      <div class="cassette" id="cassette">
+        <div class="cassette-label"><span id="np-title">— insert tape —</span><small id="np-artist">pick a track</small></div>
+        <div class="reels"><div class="reel"></div><div class="tape-window"></div><div class="reel"></div></div>
+      </div>
+      <ol class="tracklist">
+        ${tracks.map((t, i) => `
+          <li><button class="track" data-i="${i}"><span class="mono">${String(i).padStart(2, "0")}</span> ${esc(t.title)} <small>${esc(t.artist)}</small></button>
+          ${t.url ? `<a class="listen" href="${esc(t.url)}" target="_blank" rel="noopener">listen ↗</a>` : ""}</li>`).join("")}
+      </ol>
+    </div>
+    <div class="guitar panel pad">
+      <h4 class="sfx-title small">PLAYABLE FRETBOARD <span class="muted small">(click or tap the strings)</span></h4>
+      <div class="fretboard" id="fretboard"></div>
+      <div class="guitar-controls">
+        <button class="btn" data-chord="Em">Strum Em</button>
+        <button class="btn" data-chord="G">Strum G</button>
+        <button class="btn" data-chord="C">Strum C</button>
+        <button class="btn" data-chord="D">Strum D</button>
+        <span class="note-sfx" id="note-sfx"></span>
+      </div>
+      <div class="two-col">
+        <div><h4 class="sfx-title small">MY GEAR</h4><ul class="plain">${SITE.guitar.gear.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></div>
+        <div><h4 class="sfx-title small">MY CLIPS</h4><ul class="plain">${SITE.guitar.clips.map((c) => `<li>${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title)} ↗</a>` : esc(c.title)}</li>`).join("")}</ul></div>
+      </div>
+    </div>`;
+
+  // tracks
+  $$("#music .track").forEach((b) =>
+    b.addEventListener("click", () => {
+      const t = tracks[+b.dataset.i];
+      $$("#music .track").forEach((x) => x.classList.toggle("on", x === b));
+      $("#np-title").textContent = t.title;
+      $("#np-artist").textContent = t.artist;
+      $("#cassette").classList.add("playing");
+      if (t.theme) {
+        if (!isSoundOn()) setSound(true);
+        say("That's MY song! Turn it up!");
+      } else {
+        say(t.url ? `Now spinning: ${t.title}. Hit "listen" to hear it!` : `Now spinning: ${t.title}. (Irumii still needs to add a link!)`);
+      }
+    })
+  );
+
+  // fretboard
+  const fb = $("#fretboard");
+  let html = `<div class="fret-numbers">${Array.from({ length: FRETS + 1 }, (_, f) => `<span>${f || ""}</span>`).join("")}</div>`;
+  STRINGS.forEach((s, si) => {
+    html += `<div class="string-row" style="--thick:${1 + si * 0.45}px"><span class="string-name mono">${s.name}</span>`;
+    for (let f = 0; f <= FRETS; f++) {
+      html += `<button class="fret" data-s="${si}" data-f="${f}" aria-label="${s.name} string fret ${f}"></button>`;
+    }
+    html += `</div>`;
+  });
+  html += `<div class="inlays">${Array.from({ length: FRETS + 1 }, (_, f) => `<span>${[3, 5, 7, 9].includes(f) ? "●" : f === 12 ? "●●" : ""}</span>`).join("")}</div>`;
+  fb.innerHTML = html;
+
+  const play = (si, f, el) => {
+    const freq = STRINGS[si].freq * Math.pow(2, f / 12);
+    guitarNote(freq);
+    const sfxEl = $("#note-sfx");
+    sfxEl.textContent = noteName(freq) + "!";
+    sfxEl.classList.remove("pop");
+    void sfxEl.offsetWidth;
+    sfxEl.classList.add("pop");
+    if (el) {
+      el.classList.remove("hit");
+      void el.offsetWidth;
+      el.classList.add("hit");
+    }
+    if (++notesPlayed === 12) { unlock("shred"); say("Okay, guitar hero, save some notes for the rest of us!"); }
+  };
+  fb.addEventListener("pointerdown", (e) => {
+    const b = e.target.closest(".fret");
+    if (b) play(+b.dataset.s, +b.dataset.f, b);
+  });
+
+  // chord shapes: fret per string from high e to low E (-1 = muted)
+  const CHORDS = { Em: [0, 0, 0, 2, 2, 0], G: [3, 0, 0, 0, 2, 3], C: [0, 1, 0, 2, 3, -1], D: [2, 3, 2, 0, -1, -1] };
+  $$("#music [data-chord]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const shape = CHORDS[b.dataset.chord];
+      [5, 4, 3, 2, 1, 0].forEach((si, k) => {
+        if (shape[si] < 0) return;
+        setTimeout(() => play(si, shape[si], $(`.fret[data-s="${si}"][data-f="${shape[si]}"]`)), k * 28);
+      });
+    })
+  );
+}
+
+// ---------------- Ch.4 game room ----------------
+export function renderGames() {
+  $("#games").innerHTML = `
+    <div class="game-grid">
+      ${SITE.games.map((g, i) => `
+        <div class="game-card panel" style="--tilt:${i % 2 ? 1.2 : -1.2}deg">
+          <span class="game-rank">${esc(g.rank)}</span>
+          <b>${esc(g.title)}</b>
+          <span class="mono small">${esc(g.genre)} · ${esc(g.status)}</span>
+        </div>`).join("")}
+    </div>
+    <div class="panel pad"><h4 class="sfx-title small">MY SETUP</h4><ul class="plain">${SITE.setup.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>`;
+}
+
+// ---------------- Ch.5 workshop ----------------
+export function renderWorkshop() {
+  $("#workshop").innerHTML = `
+    <p class="muted">Click a card to unlock it.</p>
+    <div class="work-grid">
+      ${SITE.workshop.map((w) => `
+        <button class="work-card">
+          <div class="work-inner">
+            <div class="work-front panel"><span class="lock">?</span><span class="mono">LOCKED · ${esc(w.type)}</span></div>
+            <div class="work-back panel">
+              <span class="tag">${esc(w.type)}</span>
+              <b>${esc(w.title)}</b>
+              <p>${esc(w.desc)}</p>
+              ${w.url ? `<a href="${esc(w.url)}" target="_blank" rel="noopener">open ↗</a>` : ""}
+            </div>
+          </div>
+        </button>`).join("")}
+    </div>`;
+  $$("#workshop .work-card").forEach((c) =>
+    c.addEventListener("click", (e) => {
+      if (e.target.closest("a")) return;
+      c.classList.toggle("open");
+    })
+  );
+}
+
+// ---------------- Ch.6 patch notes (devlog) ----------------
+export let posts = [];
+export async function renderDevlog() {
+  const box = $("#devlog");
+  try {
+    posts = await fetch("devlog/posts.json", { cache: "no-cache" }).then((r) => r.json());
+    posts.sort((a, b) => (a.date < b.date ? 1 : -1));
+    const bodies = await Promise.all(posts.map((p) => fetch(`devlog/${p.file}`, { cache: "no-cache" }).then((r) => r.text())));
+    box.innerHTML = posts.map((p, i) => `
+      <article class="patch panel pad">
+        <header><span class="patch-ver mono">${esc(p.version)}</span><h3>${esc(p.title)}</h3><time class="mono">${esc(p.date)}</time></header>
+        <div class="patch-body">${markdown(bodies[i])}</div>
+      </article>`).join("");
+  } catch {
+    box.innerHTML = `<p class="empty-panel">Patch notes failed to load. (Open the site through a local server, like VS Code's Live Server.)</p>`;
+  }
+}
+
+// ---------------- Omake (secret) ----------------
+export function renderOmake() {
+  $("#omake-body").innerHTML = `
+    <div class="omake-grid">
+      ${SITE.omake.map((o, i) => `<div class="panel pad omake-note" style="--tilt:${(i % 2 ? 1 : -1) * (1 + i)}deg"><span class="sfx-small">FACT ${i + 1}</span><p>${esc(o)}</p></div>`).join("")}
+    </div>
+    <p class="muted">You found the bonus track. Inku has a new outfit now. ✦</p>`;
+}

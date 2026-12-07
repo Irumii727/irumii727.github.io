@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IRUMII · Vol. 2026</title>
+  <meta name="description" content="Irumii's manga-ink rhythm site: live anime & manga progress, guitar, games, game dev and vibe-coded experiments.">
+  <meta property="og:title" content="IRUMII · Vol. 2026">
+  <meta property="og:description" content="A manga-ink rhythm site. Press START.">
+  <meta name="theme-color" content="#111111">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=DM+Mono:wght@400;500&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="speedlines" aria-hidden="true"></div>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- ===================== TITLE SCREEN (manga cover) ===================== -->
+  <section id="title" class="title-screen">
+    <div class="cover">
+      <div class="cover-top">
+        <span class="vol">VOL. <span id="year">2026</span></span>
+        <span class="imprint">INK &amp; BEAT COMICS</span>
+      </div>
+      <h1 class="cover-name" data-text="IRUMII">IRUMII</h1>
+      <p class="cover-sub" id="cover-sub"></p>
+      <div class="cover-art">
+        <div class="cover-burst" aria-hidden="true"></div>
+        <div class="mascot cover-mascot" id="cover-mascot"></div>
+        <span class="sfx sfx-a" aria-hidden="true">DOKI</span>
+        <span class="sfx sfx-b" aria-hidden="true">DOKI</span>
+      </div>
+      <div class="judge" id="judge" aria-live="polite"></div>
+      <div class="combo" id="combo"></div>
+      <div class="start-wrap">
+        <span class="beat-ring" id="beat-ring" aria-hidden="true"></span>
+        <button class="press-start" id="press-start">PRESS START</button>
+      </div>
+      <p class="cover-hint">tap <kbd>SPACE</kbd> (or the cover) on the beat · <kbd>ENTER</kbd> to begin</p>
+    </div>
+  </section>
+
+  <!-- ===================== THE BOOK ===================== -->
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <a href="#toc" class="logo">IRUMII<span>.</span></a>
+      <nav class="chapnav" id="chapnav" aria-label="Chapters"></nav>
+      <div class="tools">
+        <button id="btn-sound" class="tool" aria-pressed="false" title="Beat: OFF">♪</button>
+        <button id="btn-trophy" class="tool" title="Achievements">★</button>
+        <button id="btn-term" class="tool mono" title="Terminal (press ~)">&gt;_</button>
+      </div>
+    </header>
+
+    <main id="pages">
+      <!-- Contents -->
+      <section class="page" id="toc" hidden>
+        <header class="chapter-head">
+          <span class="chapter-no">目次 · CONTENTS</span>
+          <h2>Chapter Select</h2>
+          <span class="chapter-meta mono">pick a track</span>
+        </header>
+        <ol class="toc" id="toc-list"></ol>
+      </section>
+
+      <!-- Ch.1 AniList (the star) -->
+      <section class="page" id="ch1" hidden>
+        <div class="head-slot"></div>
+        <div class="spread">
+          <div class="spread-half">
+            <h3 class="sfx-title">NOW WATCHING</h3>
+            <div class="media-grid" id="al-anime"><p class="loading">loading…</p></div>
+          </div>
+          <div class="spread-half">
+            <h3 class="sfx-title">NOW READING</h3>
+            <div class="media-grid" id="al-manga"><p class="loading">loading…</p></div>
+          </div>
+        </div>
+        <div class="strip">
+          <div class="panel pad strip-stats"><h4 class="sfx-title small">LIFETIME</h4><div class="big-stats" id="al-stats"></div></div>
+          <div class="panel pad strip-genres"><h4 class="sfx-title small">TOP GENRES</h4><div class="genres" id="al-genres"></div></div>
+          <div class="panel pad strip-activity">
+            <h4 class="sfx-title small">RECENT ACTIVITY</h4>
+            <ul class="activity" id="al-activity"></ul>
+            <a id="al-link" class="more" href="https://anilist.co/user/IrumiiCh/" target="_blank" rel="noopener">full list on AniList →</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="ch2" hidden><div class="head-slot"></div><div class="profile" id="profile"></div></section>
+      <section class="page" id="ch3" hidden><div class="head-slot"></div><div class="music" id="music"></div></section>
+      <section class="page" id="ch4" hidden><div class="head-slot"></div><div id="games"></div></section>
+      <section class="page" id="ch5" hidden><div class="head-slot"></div><div id="workshop"></div></section>
+      <section class="page" id="ch6" hidden><div class="head-slot"></div><div class="devlog" id="devlog"><p class="loading">loading…</p></div></section>
+      <section class="page" id="ch7" hidden><div class="head-slot"></div><div id="gh-board"><p class="loading">loading…</p></div></section>
+      <section class="page" id="omake" hidden><div class="head-slot"></div><div id="omake-body"></div></section>
+    </main>
+
+    <footer class="footer mono">
+      drawn in ink &amp; JavaScript · vibe-coded by Irumii · press <kbd>~</kbd>
+    </footer>
+  </div>
+
+  <!-- ===================== MASCOT DOCK ===================== -->
+  <div class="mascot-dock" id="mascot-dock" hidden>
+    <div class="bubble" id="bubble" role="status" aria-live="polite"></div>
+    <button class="mascot dock-mascot" id="dock-mascot" aria-label="Poke Inku"></button>
+  </div>
+
+  <!-- ===================== TERMINAL ===================== -->
+  <div class="terminal" id="terminal" aria-hidden="true">
+    <div class="term-head mono"><span>INKU-TERM v0.1</span><button id="term-close" aria-label="Close terminal">✕</button></div>
+    <div class="term-out mono" id="term-out"></div>
+    <form class="term-form mono" id="term-form" autocomplete="off">
+      <label for="term-input">irumii@vol2026:~$</label>
+      <input id="term-input" spellcheck="false" autocapitalize="off">
+    </form>
+  </div>
+
+  <!-- ===================== ACHIEVEMENTS ===================== -->
+  <dialog class="ach-modal" id="ach-modal">
+    <header><h3 class="sfx-title">ACHIEVEMENTS</h3><span class="mono" id="ach-count"></span></header>
+    <ul class="ach-list" id="ach-list"></ul>
+    <button class="btn" id="ach-close">Close</button>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <noscript><p class="noscript">This manga needs JavaScript to turn its pages.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
