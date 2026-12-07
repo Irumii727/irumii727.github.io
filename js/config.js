@@ -18,6 +18,9 @@ export const SITE = {
   bpm: 120,
 
   // ---------- Ch.2 Player Profile ----------
+  // Your own profile picture. Leave as "" to use your AniList avatar.
+  // Example: avatar: "assets/profile/avatar.png",
+  avatar: "",
   playerClass: "Bard · Otaku · Builder",
   bio:
     "Hey, I'm Irumii! I binge anime, read way too much manga, play guitar, game a lot, " +
@@ -38,18 +41,23 @@ export const SITE = {
   ],
 
   // ---------- Ch.3 Music & Guitar ----------
-  // Track 0 is the site's own beat. Add your favourite songs below (url can be YouTube/Spotify).
+  // Track 0 is the site's own beat. Add your favourite songs below.
+  //   url:   link to the song on YouTube / Spotify (opens in a new tab)
+  //   cover: album art, e.g. "assets/music/song-cover.jpg" (optional)
+  //   audio: ONLY for music you made yourself, e.g. "assets/music/my-song.mp3" (plays on the site)
   music: [
     { title: "Your favourite song", artist: "Artist (placeholder)", url: "" },
     { title: "That anime opening", artist: "Artist (placeholder)", url: "" },
     { title: "Late-night coding track", artist: "Artist (placeholder)", url: "" },
   ],
   guitar: {
+    // clips: use ONE of  audio: "assets/guitar/riff.mp3"  |  video: "assets/guitar/riff.mp4"  |  url: "https://youtu.be/..."
     gear: ["Guitar: (placeholder)", "Amp / interface: (placeholder)", "Favourite pick: (placeholder)"],
     clips: [{ title: "My first riff (placeholder)", url: "" }],
   },
 
   // ---------- Ch.4 Game Room ----------
+  // image is optional, e.g. "assets/games/my-game.jpg" (a wide 16:9 screenshot looks best)
   games: [
     { title: "Main game (placeholder)", genre: "Rhythm", rank: "S", status: "Playing" },
     { title: "Comfort game (placeholder)", genre: "RPG", rank: "—", status: "Replaying" },
@@ -58,7 +66,8 @@ export const SITE = {
   setup: ["PC / console: (placeholder)", "Controller / keyboard: (placeholder)", "Headset: (placeholder)"],
 
   // ---------- Ch.5 Workshop ----------
-  // type shows as the tag. url is optional.
+  // type shows as the tag. url and image are optional.
+  // image example: "assets/workshop/my-render.png" (shows when the card is flipped)
   workshop: [
     { title: "Roblox project (placeholder)", type: "GAME DEV", desc: "A game I'm building. Add a screenshot and link here.", url: "" },
     { title: "Blender render (placeholder)", type: "3D", desc: "A 3D scene or model I made.", url: "" },

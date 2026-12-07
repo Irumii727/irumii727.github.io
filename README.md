@@ -12,6 +12,10 @@ My personal site: a manga-ink rhythm game about me. Live anime and manga progres
 
 The site needs a local server (not double-clicking the file) because it loads the devlog and uses JavaScript modules.
 
+## Adding your pictures, music and clips
+
+See **[ASSETS-GUIDE.md](ASSETS-GUIDE.md)** for the step-by-step guide.
+
 ## Where to change things
 
 | I want to… | Edit |
