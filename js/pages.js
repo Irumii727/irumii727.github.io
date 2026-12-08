@@ -225,6 +225,7 @@ export function renderGames() {
     $("#maimai-corner").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   watchCorner();
+  wireAlbum();
 }
 
 // ---------------- Ch.4 maimai corner ----------------
@@ -302,7 +303,72 @@ function maimaiCorner() {
             ${b.note ? `<i class="stamp-note">${esc(b.note)}</i>` : ""}
           </li>`).join("")}
       </ol>
+      ${photoAlbum()}
     </section>`;
+}
+
+// maimai rank from an achievement %, for the photo album captions
+const RANKS = [[100.5, "SSS+"], [100, "SSS"], [99.5, "SS+"], [99, "SS"], [98, "S+"], [97, "S"], [94, "AAA"], [90, "AA"], [80, "A"], [0, "B"]];
+const rankOf = (pct) => RANKS.find(([min]) => pct >= min)[1];
+const albumDate = (d) => new Date(d + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+// newest first
+const albumShots = () => [...(SITE.maimai?.album || [])].reverse();
+
+function albumCaption(p) {
+  return `
+    <time datetime="${esc(p.date)}">${albumDate(p.date)}</time>
+    <b lang="ja">${esc(p.song)}</b>
+    <span class="pol-tags">
+      <span class="diff diff-${esc(p.diff.toLowerCase().replace(/[^a-z]/g, ""))}">${esc(p.diff)} ${esc(p.level)}</span>
+      <span class="mono pol-score">${p.score.toFixed(4)}% <b>${rankOf(p.score)}</b>${p.fc ? ` <b class="pol-fc">FC</b>` : ""}</span>
+      <span class="place p${p.place}">${p.place === 1 ? "1ST" : "2ND"}</span>
+    </span>
+    ${p.rating ? `<span class="mono pol-rating">rating ${p.rating}</span>` : ""}`;
+}
+
+function photoAlbum() {
+  const shots = albumShots();
+  if (!shots.length) return "";
+  const wins = shots.filter((p) => p.place === 1).length;
+  return `
+      <h4 class="sfx-title small mc-album-title">PHOTO ALBUM <span class="muted small">(the cab snaps one after every song)</span></h4>
+      <p class="muted small mc-hint">${shots.length} photos · ${wins} won, ${shots.length - wins} lost in 2-player sync · tap one to see it full size.</p>
+      <ol class="album">
+        ${shots.map((p, n) => `
+          <li class="polaroid" style="--r:${((n * 53) % 9) - 4}deg">
+            <button type="button" class="pol-photo" data-album="${n}" aria-label="Open photo: ${esc(p.song)}, ${albumDate(p.date)}">
+              <img src="assets/maimai/album/${esc(p.img)}-sm.webp" alt="" width="528" height="297" loading="lazy" decoding="async">
+            </button>
+            <div class="pol-cap">${albumCaption(p)}</div>
+          </li>`).join("")}
+      </ol>`;
+}
+
+/** One viewer dialog (in index.html) for the whole album; its buttons are wired once. */
+let albumWired = false;
+function wireAlbum() {
+  const shots = albumShots();
+  const dlg = $("#album-view");
+  if (!shots.length || !dlg) return;
+  let at = 0;
+  const show = (n) => {
+    at = (n + shots.length) % shots.length;
+    const p = shots[at];
+    $("#album-img").src = `assets/maimai/album/${p.img}.webp`;
+    $("#album-img").alt = `maimai DX photo after ${p.song}, ${albumDate(p.date)}`;
+    $("#album-cap").innerHTML = albumCaption(p);
+    $("#album-count").textContent = `${at + 1} / ${shots.length}`;
+  };
+  document.querySelectorAll("#games [data-album]").forEach((b) => b.addEventListener("click", () => { show(+b.dataset.album); dlg.showModal(); }));
+  if (albumWired) return;
+  albumWired = true;
+  $("#album-prev").addEventListener("click", () => show(at - 1));
+  $("#album-next").addEventListener("click", () => show(at + 1));
+  $("#album-close").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); }); // click the dark backdrop to close
+  dlg.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); show(at + (e.key === "ArrowRight" ? 1 : -1)); }
+  });
 }
 
 /** The corner counts as found once most of it has been on screen. */
@@ -457,7 +523,9 @@ export async function renderCredits() {
       <section class="panel pad"><h4 class="sfx-title small">WORKSHOP</h4>${work}</section>
       ${branchPhotos.length ? `<section class="panel pad"><h4 class="sfx-title small">MAIMAI CORNER PHOTOS</h4>
         <p class="small">Mall photos from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>,
-        resized and shown in black &amp; white ink. Each keeps its original license.</p>${branchPhotos}</section>` : ""}
+        resized and shown in black &amp; white ink. Each keeps its original license.</p>${branchPhotos}
+        ${SITE.maimai?.album?.length ? `<p class="small"><b>Photo album:</b> my own play photos from the maimai DX cab's photo feature.
+        Game screen, characters and frame © SEGA.</p>` : ""}</section>` : ""}
       ${extra.length ? `<section class="panel pad"><h4 class="sfx-title small">OTHER CREDITS</h4>${creditList(extra.map((c) => ({
         main: c.what, sub: `© ${c.owner}${c.license ? ` · ${c.license}` : ""}`, subHTML: `© ${link(c.owner, c.url)}${c.license ? ` · ${esc(c.license)}` : ""}`,
       })))}</section>` : ""}

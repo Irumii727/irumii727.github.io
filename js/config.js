@@ -154,6 +154,22 @@ export const SITE = {
       { name: "QPower Station, Power Plant Mall", area: "Rockwell",
         photo: { src: "assets/maimai/powerplant.jpg", by: "RFNirmala", license: "CC0", link: "https://commons.wikimedia.org/wiki/File:Rockwell_Power_Plant_Mall_C_(Dec_6,_2024).jpg" } },
     ],
+    // album: my maimai photo album (the cab's end-of-song photo). Newest at the end; the site shows newest first.
+    //   img: the file name in assets/maimai/album/ (without .webp; a "-sm" thumbnail sits next to it)
+    //   diff: BASIC / ADVANCED / EXPERT / MASTER / Re:MASTER · score: my achievement % · place: 1 or 2 (in the 2-player sync)
+    //   rating: my DX rating shown on the photo
+    album: [
+      { date: "2026-10-21", song: "RE Aoharu", diff: "MASTER", level: "13+", score: 98.7772, place: 1, rating: 13361, img: "2026-10-21-re-aoharu" },
+      { date: "2026-10-22", song: "うたかたよいかないで", diff: "MASTER", level: "13", score: 100.1117, place: 1, rating: 13382, img: "2026-10-22-utakata" },
+      { date: "2026-10-23", song: "愛包ダンスホール", diff: "MASTER", level: "13", score: 98.4868, place: 1, rating: 13414, img: "2026-10-23-aikurusu" },
+      { date: "2026-10-29", song: "Let's ミクササイズ！！", diff: "EXPERT", level: "12", score: 100.7273, place: 1, rating: 13455, img: "2026-10-29-mixercise" },
+      { date: "2026-11-19", song: "Xevel", diff: "EXPERT", level: "12+", score: 99.2936, place: 2, fc: true, rating: 13486, img: "2026-11-19-xevel" },
+      { date: "2026-11-19", song: "World's end BLACKBOX", diff: "EXPERT", level: "13", score: 98.6430, place: 2, rating: 13487, img: "2026-11-19-blackbox" },
+      { date: "2026-11-24", song: "KONNANじゃないっ！", diff: "MASTER", level: "13", score: 97.6421, place: 2, rating: 13521, img: "2026-11-24-konnan" },
+      { date: "2026-11-27", song: "Cryogenic", diff: "MASTER", level: "13+", score: 93.1428, place: 2, rating: 13542, img: "2026-11-27-cryogenic" },
+      { date: "2026-11-28", song: "スカーレット警察のゲットーパトロール24時", diff: "MASTER", level: "13", score: 98.2108, place: 2, rating: 13551, img: "2026-11-28-scarlet" },
+      { date: "2026-12-03", song: "殿ッ！？ご乱心！？", diff: "EXPERT", level: "12+", score: 99.6296, place: 1, rating: 13554, img: "2026-12-03-tono" },
+    ],
   },
 
   // Honorary games: still installed (or retired, but not forgotten). tag shows as a little stamp.

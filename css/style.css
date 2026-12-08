@@ -1211,6 +1211,39 @@ ol.game-grid { list-style: none; padding: 0; margin-top: 18px; align-items: star
   .maimai-corner { padding: 16px; }
 }
 
+/* maimai photo album: polaroid prints under the stamp card + a full-size viewer */
+.mc-album-title { margin-top: 34px; }
+.album { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 22px 18px; }
+.polaroid { display: grid; gap: 8px; padding: 8px 8px 12px; background: var(--white); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); rotate: var(--r); transition: rotate 0.15s, translate 0.15s; }
+.polaroid:hover, .polaroid:focus-within { rotate: 0deg; translate: 0 -3px; }
+.pol-photo { display: block; padding: 0; border: 2px solid var(--ink); background: var(--ink); cursor: zoom-in; }
+.pol-photo img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.pol-photo:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pol-cap, .album-view figcaption { display: grid; gap: 4px; min-width: 0; }
+.pol-cap time, .album-view time { font-family: var(--f-mono, monospace); font-size: 0.7rem; color: var(--muted); }
+.pol-cap > b, .album-view figcaption > b { font-weight: 900; font-size: 0.95rem; line-height: 1.2; overflow-wrap: anywhere; }
+.pol-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.diff { padding: 0 6px; font-size: 0.68rem; font-weight: 900; color: var(--white); border: 2px solid var(--ink); }
+.diff-basic { background: #2fa84f; }
+.diff-advanced { background: #e3a21a; }
+.diff-expert { background: #e8202a; }
+.diff-master { background: #8e44d6; }
+.diff-remaster { background: #f3ecff; color: #8e44d6; }
+.pol-score { font-size: 0.75rem; }
+.pol-score b { color: var(--accent); }
+.pol-fc { padding: 0 4px; background: #2fa84f; color: var(--white) !important; }
+.place { padding: 0 6px; font-family: var(--f-sfx); font-weight: 700; font-synthesis: none; font-size: 0.95rem; letter-spacing: 0.06em; border: 2px solid var(--ink); }
+.place.p1 { background: var(--accent); color: var(--white); }
+.place.p2 { background: var(--paper); color: var(--ink); }
+.pol-rating { font-size: 0.68rem; color: var(--muted); }
+
+.album-view { width: min(1000px, 94vw); max-height: 94dvh; overflow: auto; padding: 14px; border: 5px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); background: var(--paper); color: var(--ink); }
+.album-view::backdrop { background: rgba(17, 17, 17, 0.75); }
+.album-view figure { margin: 0; display: grid; gap: 10px; }
+.album-view img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 3px solid var(--ink); background: var(--ink); }
+.album-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.album-nav #album-close { margin-left: auto; }
+
 /* honorary games: a smaller shelf under the Top 10 */
 .honorary { margin-bottom: 28px; }
 .honor-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }

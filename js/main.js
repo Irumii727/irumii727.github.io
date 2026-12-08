@@ -494,7 +494,7 @@ document.addEventListener("keydown", (e) => {
 
   // ← → turn pages (but not in the middle of the Konami code, which uses ← → too)
   const pageKey = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-  if (pageKey && !typing && kBefore < 4 && !e.altKey && !e.ctrlKey && !e.metaKey && !$("#ach-modal").open) {
+  if (pageKey && !typing && kBefore < 4 && !e.altKey && !e.ctrlKey && !e.metaKey && !document.querySelector("dialog[open]")) {
     if (!go(pageKey) && !turning) nope($(pageKey > 0 ? "#edge-next" : "#edge-prev"));
   }
 });
