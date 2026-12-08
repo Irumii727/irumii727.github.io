@@ -3,7 +3,8 @@
 // =====================================================================
 import { SITE } from "./config.js";
 import { $, $$, esc, markdown } from "./util.js";
-import { guitarNote, setSound, isSoundOn } from "./beat.js";
+import { guitarNote } from "./beat.js";
+import { mountDeck } from "./tapedeck.js";
 import { say } from "./mascot.js";
 import { unlock } from "./achievements.js";
 import { loadAniList } from "./anilist.js";
@@ -111,22 +112,8 @@ const FRETS = 12;
 let notesPlayed = 0;
 
 export function renderMusic() {
-  const tracks = [{ title: "Irumii's Theme (this site's beat)", artist: "Inku", url: "", theme: true }, ...SITE.music];
   $("#music").innerHTML = `
-    <div class="deck panel">
-      <div class="cassette" id="cassette">
-        <div class="cassette-label">
-          <img id="np-cover" class="np-cover" alt="" hidden>
-          <div class="np-text"><span id="np-title">— insert tape —</span><small id="np-artist">pick a track</small></div>
-        </div>
-        <div class="reels"><div class="reel"></div><div class="tape-window"></div><div class="reel"></div></div>
-      </div>
-      <ol class="tracklist">
-        ${tracks.map((t, i) => `
-          <li><button class="track" data-i="${i}"><span class="mono">${String(i).padStart(2, "0")}</span> ${esc(t.title)} <small>${esc(t.artist)}</small></button>
-          ${t.url ? `<a class="listen" href="${esc(t.url)}" target="_blank" rel="noopener">listen ↗</a>` : ""}</li>`).join("")}
-      </ol>
-    </div>
+    <div id="music-deck"></div>
     <div class="guitar panel pad">
       <h4 class="sfx-title small">PLAYABLE FRETBOARD <span class="muted small">(click or tap the strings)</span></h4>
       <div class="fretboard" id="fretboard"></div>
@@ -143,34 +130,8 @@ export function renderMusic() {
       </div>
     </div>`;
 
-  // tracks
-  const player = new Audio();
-  player.addEventListener("ended", () => $("#cassette").classList.remove("playing"));
-  $$("#music .track").forEach((b) =>
-    b.addEventListener("click", () => {
-      const t = tracks[+b.dataset.i];
-      $$("#music .track").forEach((x) => x.classList.toggle("on", x === b));
-      $("#np-title").textContent = t.title;
-      $("#np-artist").textContent = t.artist;
-      const cover = $("#np-cover");
-      cover.hidden = !t.cover;
-      if (t.cover) cover.src = t.cover;
-      $("#cassette").classList.add("playing");
-      player.pause();
-      if (t.theme) {
-        if (!isSoundOn()) setSound(true);
-        say("That's MY song! Turn it up!");
-      } else if (t.audio) {
-        // your own recording: play it right here (the site beat steps aside)
-        if (isSoundOn()) setSound(false);
-        player.src = t.audio;
-        player.play().catch(() => say("Couldn't play that file. Check the path in config.js!"));
-        say(`Now playing: ${t.title}!`);
-      } else {
-        say(t.url ? `Now spinning: ${t.title}. Hit "listen" to hear it!` : `Now spinning: ${t.title}. (Irumii still needs to add a link!)`);
-      }
-    })
-  );
+  // the cassette: the site-wide player (js/player.js), drawn by js/tapedeck.js
+  mountDeck($("#music-deck"));
 
   // fretboard
   const fb = $("#fretboard");
@@ -221,15 +182,31 @@ export function renderMusic() {
 // ---------------- Ch.4 game room ----------------
 export function renderGames() {
   $("#games").innerHTML = `
-    <div class="game-grid">
+    <h3 class="shelf-title sfx-title small">TOP 10 <span class="muted small">(what I'm playing these days)</span></h3>
+    <ol class="game-grid">
       ${SITE.games.map((g, i) => `
-        <div class="game-card panel" style="--tilt:${i % 2 ? 1.2 : -1.2}deg">
+        <li class="game-card panel${g.featured ? " featured" : ""}" style="--tilt:${i % 2 ? 1.2 : -1.2}deg">
           ${g.image ? `<img class="game-img" src="${esc(g.image)}" alt="" loading="lazy">` : ""}
           ${g.rank && g.rank !== "—" ? `<span class="game-rank"><small>${esc(g.rankLabel || "MY RANK")}</small>${esc(g.rank)}</span>` : ""}
+          <span class="game-pos mono">No.${i + 1}</span>
           <b>${esc(g.title)}</b>
-          <span class="mono small">${esc(g.genre)} · ${esc(g.status)}</span>
-        </div>`).join("")}
-    </div>
+          <span class="mono small">${esc(g.genre)}${g.status ? ` · ${esc(g.status)}` : ""}</span>
+          ${g.note ? `<p class="game-note">${esc(g.note)}</p>` : ""}
+          ${g.facts?.length ? `<dl class="game-facts">${g.facts.map(([k, v]) => `<div><dt class="mono">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
+        </li>`).join("")}
+    </ol>
+    ${SITE.honorary?.length ? `
+    <section class="panel pad honorary">
+      <h4 class="sfx-title small">STILL INSTALLED <span class="muted small">(honorary games)</span></h4>
+      <ul class="honor-list">
+        ${SITE.honorary.map((g) => `
+          <li class="honor${g.tag ? " retired" : ""}">
+            <b>${esc(g.title)}</b>
+            <span class="mono small">${esc(g.genre || "")}${g.note ? ` · <i>${esc(g.note)}</i>` : ""}</span>
+            ${g.tag ? `<span class="honor-tag">${esc(g.tag)}</span>` : ""}
+          </li>`).join("")}
+      </ul>
+    </section>` : ""}
     <div class="panel pad"><h4 class="sfx-title small">MY SETUP</h4><ul class="plain">${SITE.setup.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>`;
 }
 
@@ -307,7 +284,7 @@ export async function renderCredits() {
     sub: t.rights || `by ${t.artist}. © ${t.artist === me ? me : `${t.artist} and their label`}.`,
   })));
 
-  const games = creditList(SITE.games.map((g) => ({
+  const games = creditList([...SITE.games, ...(SITE.honorary || [])].map((g) => ({
     main: g.title,
     sub: `© ${g.by || "its developer and publisher"}.${g.image ? " Screenshot taken by me while playing." : ""}`,
   })));

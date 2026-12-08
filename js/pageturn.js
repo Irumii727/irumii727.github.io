@@ -112,6 +112,7 @@ export function liftPage(pageEl, dir) {
 
 /** Where on the free edge the page is held (y in viewport px). The bottom corner is B. */
 export function grabAt(state, y) {
+  if (!Number.isFinite(y)) y = state.B;
   state.C = { x: state.edge, y: Math.min(state.B, Math.max(state.T, y)) };
   setPoint(state, state.C);
 }
@@ -119,6 +120,7 @@ export function grabAt(state, y) {
 /** Move the held point of the page to P (viewport px) and redraw the fold. */
 export function setPoint(state, target) {
   const { C, L, R, T, B, W, spine, dir, el, top } = state;
+  if (!Number.isFinite(target.x) || !Number.isFinite(target.y) || !Number.isFinite(C.y)) return; // ignore bad pointer data
   let P = { x: target.x, y: target.y };
   // never pull the page the "wrong" way past its own edge
   P.x = dir > 0 ? Math.min(P.x, C.x) : Math.max(P.x, C.x);

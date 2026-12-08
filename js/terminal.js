@@ -5,7 +5,7 @@ import { SITE } from "./config.js";
 import { $ } from "./util.js";
 import { loadAniList } from "./anilist.js";
 import { loadGitHub } from "./github.js";
-import { setSound, isSoundOn } from "./beat.js";
+import { resume, pause, next, state as playerState } from "./player.js";
 import { unlock, ACHIEVEMENTS, has, count } from "./achievements.js";
 import { CHAPTERS } from "./pages.js";
 import { say } from "./mascot.js";
@@ -27,7 +27,7 @@ const COMMANDS = {
   help: () => {
     print("commands:");
     print("  whoami · watching · reading · stats · chapters · goto <n>");
-    print("  play · stop · achievements · socials · credits · hello · clear · exit");
+    print("  play · stop · next · achievements · socials · credits · hello · clear · exit");
     print("  …and a few secret ones.");
   },
   whoami: () => {
@@ -67,8 +67,10 @@ const COMMANDS = {
     location.hash = ch.id;
     close();
   },
-  play: () => { setSound(true); inku("♪ beat ON"); },
-  stop: () => { setSound(false); inku("beat OFF. Silence is also music."); },
+  play: () => { resume(); inku(`♪ now playing: ${playerState().track?.title ?? "the beat"}`); },
+  stop: () => { pause(); inku("music OFF. Silence is also music."); },
+  next: () => { next(); inku(`⏭ ${playerState().track?.title}`); },
+  skip: () => COMMANDS.next(),
   achievements: () => ACHIEVEMENTS.forEach((a) => print(`  ${has(a.id) ? "★ " + a.name : "☆ ???"}`)),
   socials: () => SITE.socials.forEach((s) => print(`  ${s.label}: ${s.url}`)),
   credits: () => { location.hash = "credits"; close(); },
@@ -85,7 +87,7 @@ const COMMANDS = {
   anime: () => COMMANDS.watching(),
   manga: () => COMMANDS.reading(),
   ls: () => COMMANDS.chapters(),
-  music: () => (isSoundOn() ? COMMANDS.stop() : COMMANDS.play()),
+  music: () => (playerState().playing ? COMMANDS.stop() : COMMANDS.play()),
 };
 
 async function run(raw) {

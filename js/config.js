@@ -23,21 +23,30 @@ export const SITE = {
   avatar: "",
   playerClass: "Computer Engineering / 20 yrs old · Otaku · Builder",
   bio:
-    "Hey, I'm Irumii! I binge anime, read way too much manga, play guitar, game a lot, " +
-    "and build stuff in game engines and 3D tools. This site is my vibe-coding playground: " +
-    "every new trick I learn ships here as a patch.",
+    "Hello chatt 🔥 I'm Irumii! 20 yrs old, birthday on December 25 💔. " +
+    "I love every kind of rhythm game (maimai since January, already 13k 🤑) and pretty much anything playable on PC and mobile. " +
+    "Lately I've been visiting different branches just to play on their maimai cabs. " +
+    "When I have time I read manga, watch anime and play guitar. Friendly, I promise 🙏",
   // level is out of 10. Anime/Manga levels are added live from AniList.
   stats: [
     { label: "Guitar", level: 6 },
     { label: "Gaming", level: 9 },
+    { label: "Rhythm Games", level: 9 },
     { label: "Game Dev / 3D", level: 6 },
     { label: "Video Editing", level: 6 },
     { label: "Vibe-coding", level: 7 },
   ],
-  likes: ["Anime binges", "Manga marathons", "Guitar riffs", "Rhythm games", "Game dev", "3D art", "Video edits", "Indie Bands and JROCK", "Weird Music Taste"],
+  likes: ["Anime binges", "Manga marathons", "Guitar riffs", "Rhythm games", "Game dev", "3D art", "Video edits", "Indie Bands and JROCK", "Weird Music Taste", "maimai", "Arcade hopping"],
   socials: [
     { label: "GitHub", url: "https://github.com/Irumii727" },
     { label: "AniList", url: "https://anilist.co/user/IrumiiCh/" },
+    { label: "TikTok", url: "https://www.tiktok.com/@irumiich" },
+    { label: "YouTube", url: "https://www.youtube.com/@IrumiiCh" },
+    { label: "Twitch", url: "https://www.twitch.tv/irumiich" },
+    { label: "Instagram", url: "https://www.instagram.com/irumiich/" },
+    { label: "Facebook", url: "https://www.facebook.com/CGPT25" },
+    { label: "Steam", url: "https://steamcommunity.com/id/irumiich/" },
+    { label: "Re:ANIME", url: "https://reanime.to/@Irumii" },
   ],
 
   // ---------- Ch.3 Music & Guitar ----------
@@ -46,10 +55,20 @@ export const SITE = {
   //   cover: album art, e.g. "assets/music/song-cover.jpg" (optional)
   //   audio: ONLY for music you made yourself, e.g. "assets/music/my-song.mp3" (plays on the site)
   //   rights: optional custom credit line, e.g. "© 2024 Aniplex. Opening of Some Anime."
+  // Each track: title, jp (optional original title), artist, cover (square image), audio (mp3, or an mp4 works too).
+  // The track's colours are picked from its cover automatically. To choose one yourself add  color: "#e8202a"
   music: [
-    { title: "Your favourite song", artist: "Artist (placeholder)", url: "" },
-    { title: "That anime opening", artist: "Artist (placeholder)", url: "" },
-    { title: "Late-night coding track", artist: "Artist (placeholder)", url: "" },
+    { title: "Ashitamo", jp: "明日も", artist: "SHISHAMO", album: "SHISHAMO 4",
+      cover: "assets/music/Ashitamo/cover.jpg", audio: "assets/music/Ashitamo/Ashitamo - 320.MP3" },
+    { title: "Kimi no Kanojo", jp: "君の彼女", artist: "000 × TOKOTOKO (西沢さんP)",
+      cover: "assets/music/Kimi no Kanojo/cover.jpg",
+      audio: "assets/music/Kimi no Kanojo/君の彼女  kimi no kanojo - 000×TOKOTOKO（西沢さんP） - 320.MP3" },
+    { title: "Unmei no Hito", jp: "運命の人", artist: "PERKERS",
+      cover: "assets/music/Unmei no Hito/cover.jpg", audio: "assets/music/Unmei no Hito/運命の人 - 320.MP3" },
+    // color: the green frame around the SHISHAMO 8 album art (the square crop trims it off)
+    { title: "Watashi no Mamade", artist: "SHISHAMO", album: "SHISHAMO 8", color: "#14ae66",
+      cover: "assets/music/Watashi no Mamade - Shishamo/cover.jpg",
+      audio: "assets/music/Watashi no Mamade - Shishamo/Watashi No Mamade - 720.mp4" },
   ],
   guitar: {
     // clips: use ONE of  audio: "assets/guitar/riff.mp3"  |  video: "assets/guitar/riff.mp4"  |  url: "https://youtu.be/..."
@@ -58,14 +77,47 @@ export const SITE = {
   },
 
   // ---------- Ch.4 Game Room ----------
-  // image is optional, e.g. "assets/games/my-game.jpg" (a wide 16:9 screenshot looks best)
+  // My Top 10 right now, in order. image is optional, e.g. "assets/games/my-game.jpg" (a wide 16:9 screenshot looks best)
   // by: the developer/publisher, used on the Credits page, e.g. by: "HoYoverse"
-  // rank: shown on the red badge ("—" hides it). rankLabel: the small caption above it (default "MY RANK"),
+  // rank: shown on the red badge ("—" or leaving it out hides it). rankLabel: the small caption above it (default "MY RANK"),
   //   e.g. rank: "Gold", rankLabel: "VALORANT"  or  rank: "S", rankLabel: "BEST GRADE"
+  // note: an optional extra line. facts: optional [label, value] pairs (the featured card shows them)
+  // featured: true makes the card twice as wide
   games: [
-    { title: "Main game (placeholder)", genre: "Rhythm", rank: "S", status: "Playing" },
-    { title: "Comfort game (placeholder)", genre: "RPG", rank: "—", status: "Replaying" },
-    { title: "Competitive game (placeholder)", genre: "Shooter", rank: "Gold", rankLabel: "RANKED", status: "Grinding" },
+    { title: "maimai DX", genre: "Rhythm · Arcade", status: "Playing since Jan 2026", by: "SEGA",
+      rank: "13554", rankLabel: "RATING", featured: true,
+      note: "Going to different branches just to visit their maimai cabs is a hobby now.",
+      facts: [
+        ["Dan", "七段"],
+        ["Class", "B5"],
+        ["Stars", "★ 188"],
+        ["Total plays", "332"],
+        ["Best score", "Break The Speakers · 100.7263% SSS+"],
+        ["SSS+ / SSS / FC", "12 / 53 / 57"],
+      ] },
+    { title: "Fortnite", genre: "Battle royale", by: "Epic Games" },
+    { title: "Mobile Legends: Bang Bang", genre: "MOBA · Mobile", by: "Moonton" },
+    { title: "Danganronpa 1 · 2 · 3", genre: "Mystery · Visual novel", by: "Spike Chunsoft" },
+    { title: "Yakuza 0", genre: "Action · Crime drama", by: "SEGA / Ryu Ga Gotoku Studio" },
+    { title: "Neverness to Everness", genre: "Open-world RPG", by: "Hotta Studio / Perfect World Games" },
+    { title: "Zenless Zone Zero", genre: "Action RPG", by: "HoYoverse" },
+    { title: "Valorant / League of Legends", genre: "Tactical shooter · MOBA", by: "Riot Games" },
+    { title: "osu!", genre: "Rhythm", by: "ppy Pty Ltd" },
+    { title: "Roblox", genre: "Sandbox · Everything", by: "Roblox Corporation" },
+  ],
+  // Honorary games: still installed (or retired, but not forgotten). tag shows as a little stamp.
+  honorary: [
+    { title: "Guilty Gear -Strive-", genre: "Fighting", by: "Arc System Works" },
+    { title: "Hatsune Miku: Project DIVA Mega Mix+", genre: "Rhythm", by: "SEGA. Hatsune Miku © Crypton Future Media, INC" },
+    { title: "Persona 3 Reload / Persona 4 Golden / Persona 4 Arena Ultimax", genre: "JRPG · Fighting", by: "ATLUS / SEGA" },
+    { title: "Strinova", genre: "Anime shooter", by: "iDreamSky" },
+    { title: "Aniimo", genre: "Creature-collecting RPG" },
+    { title: "Project SEKAI", genre: "Rhythm · Mobile", tag: "RETIRED", note: "still installed though",
+      by: "SEGA / Colorful Palette. Hatsune Miku © Crypton Future Media, INC" },
+    { title: "BanG Dream! Girls Band Party!", genre: "Rhythm · Mobile", tag: "RETIRED", note: "I miss playing Bandori", by: "Craft Egg / Bushiroad" },
+    { title: "Phigros", genre: "Rhythm · Mobile", by: "Pigeon Games" },
+    { title: "Geometry Dash", genre: "Rhythm platformer", by: "RobTop Games" },
+    { title: "CHUNITHM / Taiko no Tatsujin", genre: "Rhythm · Arcade", by: "SEGA / Bandai Namco" },
   ],
   setup: ["PC / console: (placeholder)", "Controller / keyboard: (placeholder)", "Headset: (placeholder)"],
 

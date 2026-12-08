@@ -46,7 +46,7 @@ export function audio() {
   if (!ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain();
-    master.gain.value = 0.32;
+    master.gain.value = 0.32 * beatVol;
     master.connect(ctx.destination);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
@@ -54,6 +54,13 @@ export function audio() {
   }
   if (ctx.state === "suspended") ctx.resume();
   return { ctx, master };
+}
+
+/** The player's volume slider also turns the beat up or down (0..1). */
+let beatVol = 1;
+export function setBeatVolume(v) {
+  beatVol = v;
+  if (master) master.gain.value = 0.32 * v;
 }
 
 export const isSoundOn = () => soundOn;

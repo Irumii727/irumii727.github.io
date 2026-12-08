@@ -11,6 +11,8 @@ import { renderGitHub } from "./github.js";
 import { CHAPTERS, chapterHead, renderTOC, renderProfile, renderMusic, renderGames, renderWorkshop, renderDevlog, renderOmake, renderCredits } from "./pages.js";
 import { initTerminal, toggle as toggleTerminal } from "./terminal.js";
 import { liftPage, grabAt, setPoint, turnPage, settlePage, releasePage } from "./pageturn.js";
+import { onPlayer, paint } from "./player.js";
+import { mountDeck } from "./tapedeck.js";
 
 document.documentElement.style.setProperty("--spb", `${secondsPerBeat}s`);
 
@@ -336,13 +338,27 @@ $$(".page-edge, .sheet-corner").forEach((handle) => {
 });
 
 // ---------------- toolbar ----------------
+// ♪ opens the mini cassette: the same player as Ch.3, so music keeps going on every page
 const soundBtn = $("#btn-sound");
-document.addEventListener("sound-change", (e) => {
-  soundBtn.setAttribute("aria-pressed", String(e.detail));
-  soundBtn.classList.toggle("on", e.detail);
-  soundBtn.title = e.detail ? "Beat: ON" : "Beat: OFF";
+const miniDeck = $("#mini-deck");
+let miniMounted = false;
+onPlayer((s) => {
+  soundBtn.classList.toggle("on", s.playing);
+  soundBtn.title = s.playing && s.track ? `Now playing: ${s.track.title}` : "Music player";
+  if (s.palette) paint(soundBtn, s.palette);
 });
-soundBtn.addEventListener("click", () => setSound(!isSoundOn()));
+const setMini = (open) => {
+  if (open && !miniMounted) { mountDeck(miniDeck, { mini: true }); miniMounted = true; }
+  miniDeck.hidden = !open;
+  soundBtn.setAttribute("aria-expanded", String(open));
+};
+soundBtn.addEventListener("click", () => setMini(miniDeck.hidden));
+document.addEventListener("pointerdown", (e) => {
+  if (!miniDeck.hidden && !miniDeck.contains(e.target) && !soundBtn.contains(e.target)) setMini(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !miniDeck.hidden) { setMini(false); soundBtn.focus(); }
+});
 $("#btn-term").addEventListener("click", toggleTerminal);
 $("#btn-trophy").addEventListener("click", () => { renderList(); $("#ach-modal").showModal(); });
 $("#ach-close").addEventListener("click", () => $("#ach-modal").close());
