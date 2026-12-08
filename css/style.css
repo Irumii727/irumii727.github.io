@@ -380,11 +380,102 @@ body.beat .sfx, body.beat-strong .sfx { animation: doki 0.25s ease-out; }
 .tool:active { transform: translate(3px, 3px); box-shadow: none; }
 
 main { max-width: 1180px; margin: 0 auto; padding: 26px 20px 140px; }
-.page.enter { animation: turn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: left center; }
-@keyframes turn {
-  from { opacity: 0; transform: perspective(1600px) rotateY(-18deg) translateX(40px); clip-path: inset(0 0 0 70%); }
-  to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
+/* ---------- page turning (see js/pageturn.js) ---------- */
+/* the page being turned: a sheet of paper bending over its spine */
+.leaf {
+  z-index: 26;
+  margin: 0;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.12), 0 12px 40px rgba(17, 17, 17, calc(0.1 + var(--lift, 0) * 0.25));
+  pointer-events: none;
+  overflow: hidden;
+  will-change: transform;
 }
+.leaf-shade, .leaf-back { position: absolute; inset: 0; pointer-events: none; }
+/* darker + a paper sheen toward the edge that's lifting */
+.leaf-fwd .leaf-shade {
+  background:
+    linear-gradient(to right, transparent 35%, rgba(17, 17, 17, calc(var(--lift, 0) * 0.3)) 100%),
+    linear-gradient(to right, transparent 0 calc(100% - 150px), rgba(255, 255, 255, calc(var(--lift, 0) * 0.7)) calc(100% - 70px), transparent);
+}
+.leaf-bwd .leaf-shade {
+  background:
+    linear-gradient(to left, transparent 35%, rgba(17, 17, 17, calc(var(--lift, 0) * 0.3)) 100%),
+    linear-gradient(to left, transparent 0 calc(100% - 150px), rgba(255, 255, 255, calc(var(--lift, 0) * 0.7)) calc(100% - 70px), transparent);
+}
+/* the back of the sheet once it's past halfway */
+.leaf-back {
+  display: none;
+  background: linear-gradient(to right, rgba(17, 17, 17, 0.12), transparent 30%, transparent 70%, rgba(17, 17, 17, 0.12)), var(--tone) var(--paper);
+  background-size: auto, 7px 7px;
+}
+.leaf.showing-back .leaf-back { display: block; }
+.leaf.showing-back > :not(.leaf-back) { visibility: hidden; }
+/* shadow the lifted sheet casts on the page underneath */
+.turn-shadow { position: fixed; z-index: 25; pointer-events: none; }
+.turn-shadow.fwd { background: linear-gradient(to right, transparent var(--edge), rgba(17, 17, 17, var(--s)) var(--edge), transparent calc(var(--edge) + 170px)); }
+.turn-shadow.bwd { background: linear-gradient(to left, transparent var(--edge), rgba(17, 17, 17, var(--s)) var(--edge), transparent calc(var(--edge) + 170px)); }
+
+/* the page edges you can click or grab */
+.page-edge {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  z-index: 22;
+  width: clamp(38px, calc((100vw - 1180px) / 2), 120px);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.page-edge.prev { left: 0; }
+.page-edge.next { right: 0; }
+.page-edge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.page-edge.prev::before { background: linear-gradient(to right, rgba(17, 17, 17, 0.1), transparent); }
+.page-edge.next::before { background: linear-gradient(to left, rgba(17, 17, 17, 0.1), transparent); }
+.page-edge:hover::before { opacity: 1; }
+.edge-arrow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  background: var(--ink);
+  color: var(--white);
+  border-radius: 50%;
+  box-shadow: 3px 3px 0 var(--accent);
+  transition: scale 0.15s, translate 0.15s;
+}
+.page-edge.next:hover .edge-arrow { translate: calc(-50% + 4px) -50%; scale: 1.1; }
+.page-edge.prev:hover .edge-arrow { translate: calc(-50% - 4px) -50%; scale: 1.1; }
+/* little dog-eared corner that hints you can peel the page */
+.edge-corner {
+  position: absolute;
+  bottom: 170px; /* clear of Inku in the corner */
+  width: 34px;
+  height: 34px;
+  transition: width 0.2s, height 0.2s;
+}
+.page-edge.next .edge-corner { right: 6px; background: linear-gradient(315deg, transparent 50%, var(--white) 50%); border-left: 2px solid var(--ink); border-top: 2px solid var(--ink); box-shadow: -3px -3px 6px rgba(17, 17, 17, 0.15); }
+.page-edge.prev .edge-corner { left: 6px; background: linear-gradient(45deg, transparent 50%, var(--white) 50%); border-right: 2px solid var(--ink); border-top: 2px solid var(--ink); box-shadow: 3px -3px 6px rgba(17, 17, 17, 0.15); }
+.page-edge:hover .edge-corner { width: 46px; height: 46px; }
+.page-edge.disabled { cursor: not-allowed; }
+.page-edge.disabled .edge-arrow, .page-edge.disabled .edge-corner { opacity: 0.2; }
+.page-edge.nope .edge-arrow { animation: nope 0.35s; }
+@keyframes nope { 25% { translate: calc(-50% - 6px) -50%; } 75% { translate: calc(-50% + 6px) -50%; } }
+body.dragging-page, body.dragging-page * { cursor: grabbing !important; user-select: none; }
 
 .chapter-head {
   position: relative;
@@ -972,6 +1063,9 @@ body.flash::after {
   .toc a { grid-template-columns: 46px 1fr; }
   .toc-dots, .toc-meta { display: none; }
   .dock-mascot { width: 84px; }
+  .page-edge { width: 26px; }
+  .edge-arrow { width: 30px; height: 30px; font-size: 0.75rem; box-shadow: 2px 2px 0 var(--accent); }
+  .edge-corner { display: none; }
   .bubble { bottom: 88px; right: 50px; }
 }
 @media (prefers-reduced-motion: reduce) {
