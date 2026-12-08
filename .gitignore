@@ -4,3 +4,4 @@ Thumbs.db
 
 # original 16:9 thumbnails (the site uses the square cover.jpg made from them)
 assets/music/*/*1280x720.jpg
+assets/music/*/Screenshot*.png

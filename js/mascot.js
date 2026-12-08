@@ -60,6 +60,16 @@ const SVG = `
       <path d="M38 78 Q100 56 162 78 L160 90 Q100 70 40 90 Z" fill="var(--accent,#e8202a)" stroke="#111" stroke-width="3"/>
       <text x="100" y="84" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="sans-serif">INK</text>
     </g>
+    <!-- birthday outfit: a Santa hat (Irumii's birthday is on Christmas) -->
+    <g class="inku-bday">
+      <path d="M46 58 C40 14 78 -20 120 -22 C152 -24 174 -4 181 28 L170 32 C163 14 150 6 139 8 C151 22 157 40 156 58 Z" fill="var(--accent,#e8202a)" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M48 56 C44 26 60 2 86 -12 C70 12 64 34 66 54 Z" fill="url(#tone)" opacity="0.45"/>
+      <path d="M38 64 Q100 24 162 64" stroke="#111" stroke-width="30" fill="none" stroke-linecap="round"/>
+      <path d="M38 64 Q100 24 162 64" stroke="#fff" stroke-width="20" fill="none" stroke-linecap="round"/>
+      <path d="M58 52 q4 -4 8 0 M84 43 q4 -4 8 0 M110 43 q4 -4 8 0 M136 50 q4 -4 8 0" stroke="#111" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <circle cx="177" cy="34" r="14" fill="#fff" stroke="#111" stroke-width="5"/>
+      <path d="M171 30 q3 -3 6 0 M176 38 q3 -3 6 0" stroke="#111" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </g>
     <!-- headphones -->
     <path d="M30 104 C24 26 176 26 170 104" stroke="#111" stroke-width="11" fill="none" stroke-linecap="round"/>
     <path d="M30 104 C24 26 176 26 170 104" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -133,16 +143,27 @@ export function setSecret(on) {
   all("secret", on);
 }
 
+export function setBirthday(on) {
+  all("bday", on);
+}
+
 // ---------------- speech bubble ----------------
 let bubbleTimer = null;
 let talkTimer = null;
+let holdUntil = 0;
 
-export function say(text, ms) {
+/**
+ * Inku says something.  hold: keep it up (the welcome / birthday greeting),
+ * ambient: a background remark that's skipped while a held line is showing.
+ */
+export function say(text, ms, { hold = false, ambient = false } = {}) {
   const bubble = document.getElementById("bubble");
   if (!bubble) return;
+  if (ambient && Date.now() < holdUntil) return;
   bubble.textContent = text;
   bubble.classList.add("show");
   const dur = ms ?? Math.min(9000, 2200 + text.length * 55);
+  holdUntil = hold ? Date.now() + dur : 0;
   clearTimeout(bubbleTimer);
   clearInterval(talkTimer);
   let open = false;

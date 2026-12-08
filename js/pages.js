@@ -8,6 +8,7 @@ import { mountDeck } from "./tapedeck.js";
 import { say } from "./mascot.js";
 import { unlock } from "./achievements.js";
 import { loadAniList } from "./anilist.js";
+import { fill, isBirthday, confettiRing, PARTY_HAT } from "./birthday.js";
 
 // The chapter list drives the nav bar, the contents page and the terminal.
 export const CHAPTERS = [
@@ -58,11 +59,13 @@ export async function renderProfile() {
 
   $("#profile").innerHTML = `
     <div class="profile-card panel">
-      <div class="avatar-frame"><img id="profile-avatar" alt="Irumii's avatar" hidden><div id="profile-avatar-fallback" class="avatar-fallback">I</div></div>
+      <div class="avatar-wrap" id="avatar-wrap">
+        <div class="avatar-frame"><img id="profile-avatar" alt="Irumii's avatar" hidden><div id="profile-avatar-fallback" class="avatar-fallback">I</div></div>
+      </div>
       <div class="profile-main">
         <h3 class="profile-name">${esc(SITE.name)}</h3>
-        <p class="profile-class mono">CLASS: ${esc(SITE.playerClass)}</p>
-        <div class="speech panel">${esc(SITE.bio)}</div>
+        <p class="profile-class mono">CLASS: ${esc(fill(SITE.playerClass))}</p>
+        <div class="speech panel">${esc(fill(SITE.bio))}</div>
         <div class="stats" id="stat-bars">${bars(SITE.stats)}</div>
       </div>
     </div>
@@ -70,6 +73,13 @@ export async function renderProfile() {
       <div class="panel pad"><h4 class="sfx-title small">LIKES</h4><div class="chips">${SITE.likes.map((l) => `<span class="chip">${esc(l)}</span>`).join("")}</div></div>
       <div class="panel pad"><h4 class="sfx-title small">FIND ME</h4><div class="chips">${SITE.socials.map((s) => `<a class="chip link" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)} →</a>`).join("")}</div></div>
     </div>`;
+
+  if (isBirthday()) {
+    const wrap = $("#avatar-wrap");
+    wrap.classList.add("party");
+    wrap.insertAdjacentHTML("beforeend", PARTY_HAT);
+    confettiRing(wrap);
+  }
 
   const showAvatar = (src) => {
     const img = $("#profile-avatar");

@@ -148,5 +148,5 @@ function quip(anime, manga) {
     const left = a.media.episodes ? a.media.episodes - a.progress : null;
     lines.push(left ? `${title(a.media)}: ${left} episode${left === 1 ? "" : "s"} to go!` : `Currently binging ${title(a.media)}. Again.`);
   }
-  if (lines.length) setTimeout(() => say(lines[Math.floor(Math.random() * lines.length)]), 900);
+  if (lines.length) setTimeout(() => say(lines[Math.floor(Math.random() * lines.length)], undefined, { ambient: true }), 900);
 }

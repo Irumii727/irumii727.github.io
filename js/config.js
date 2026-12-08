@@ -21,9 +21,12 @@ export const SITE = {
   // Your own profile picture. Leave as "" to use your AniList avatar.
   // Example: avatar: "assets/profile/avatar.png",
   avatar: "",
-  playerClass: "Computer Engineering / 20 yrs old · Otaku · Builder",
+  // Your birthday (year-month-day). {age} in the text below is worked out from it, so it goes up by itself,
+  // and on this day the site switches to birthday mode (preview it any day by adding ?birthday to the address).
+  birthday: "2005-12-25",
+  playerClass: "Computer Engineering / {age} yrs old · Otaku · Builder",
   bio:
-    "Hello chatt 🔥 I'm Irumii! 20 yrs old, birthday on December 25 💔. " +
+    "Hello chatt 🔥 I'm Irumii! {age} yrs old, birthday on December 25 💔. " +
     "I love every kind of rhythm game (maimai since January, already 13k 🤑) and pretty much anything playable on PC and mobile. " +
     "Lately I've been visiting different branches just to play on their maimai cabs. " +
     "When I have time I read manga, watch anime and play guitar. Friendly, I promise 🙏",
@@ -69,6 +72,15 @@ export const SITE = {
     { title: "Watashi no Mamade", artist: "SHISHAMO", album: "SHISHAMO 8", color: "#14ae66",
       cover: "assets/music/Watashi no Mamade - Shishamo/cover.jpg",
       audio: "assets/music/Watashi no Mamade - Shishamo/Watashi No Mamade - 720.mp4" },
+    { title: "Ah, Mou.", jp: "あぁ、もう。", artist: "Saucy Dog",
+      cover: "assets/music/Ah Mou/cover.jpg", audio: "assets/music/Ah Mou/あぁ、もう。.mp3" },
+    { title: "Skins", jp: "スキンズ", artist: "ASIAN KUNG-FU GENERATION",
+      cover: "assets/music/Skins/cover.jpg", audio: "assets/music/Skins/ASIAN KUNG-FU GENERATION - Skins.mp3" },
+    { title: "Nakaniwa no Shoujotachi", jp: "中庭の少女たち", artist: "SHISHAMO", album: "SHISHAMO 3",
+      cover: "assets/music/Nakaniwa no Shoujotachi/cover.jpg",
+      audio: "assets/music/Nakaniwa no Shoujotachi/SHISHAMO - Nakaniwa no Shoujotachi (Español_Romaji).mp3" },
+    { title: "Nettaiya", jp: "熱帯夜", artist: "SHISHAMO", album: "SHISHAMO 3",
+      cover: "assets/music/Nettaiya/cover.jpg", audio: "assets/music/Nettaiya/SHISHAMO「熱帯夜」.mp3" },
   ],
   guitar: {
     // clips: use ONE of  audio: "assets/guitar/riff.mp3"  |  video: "assets/guitar/riff.mp4"  |  url: "https://youtu.be/..."

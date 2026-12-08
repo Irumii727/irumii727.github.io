@@ -4,7 +4,7 @@
 import { SITE } from "./config.js";
 import { $, $$ } from "./util.js";
 import { onBeat, nearestBeat, secondsPerBeat, beatTime, now as beatNow, setSound, isSoundOn, soundPreferred, sfx, audio } from "./beat.js";
-import { mountMascot, bob, jump, say, setSecret, POKES } from "./mascot.js";
+import { mountMascot, bob, jump, say, setSecret, setBirthday, POKES } from "./mascot.js";
 import { unlock, has, renderList, toast } from "./achievements.js";
 import { renderAniList } from "./anilist.js";
 import { renderGitHub } from "./github.js";
@@ -13,6 +13,7 @@ import { initTerminal, toggle as toggleTerminal } from "./terminal.js";
 import { liftPage, grabAt, setPoint, turnPage, settlePage, releasePage } from "./pageturn.js";
 import { onPlayer, paint } from "./player.js";
 import { mountDeck } from "./tapedeck.js";
+import { isBirthday, ageOn, confettiRain } from "./birthday.js";
 
 document.documentElement.style.setProperty("--spb", `${secondsPerBeat}s`);
 
@@ -96,7 +97,12 @@ function start() {
     route(true);
     if (!welcomed) {
       welcomed = true;
-      setTimeout(() => say(`Welcome to Irumii's place! I'm Inku. Grab the page edge (or press ← →) to flip pages, and ~ opens the terminal.`), 700);
+      if (isBirthday()) {
+        confettiRain();
+        setTimeout(() => say(`🎂 It's Irumii's birthday today! ${ageOn()} years old! I even wore my Santa hat.${currentId === "ch2" ? "" : " The party's on Ch.2!"}`, undefined, { hold: true }), 700);
+      } else {
+        setTimeout(() => say(`Welcome to Irumii's place! I'm Inku. Grab the page edge (or press ← →) to flip pages, and ~ opens the terminal.`, undefined, { hold: true }), 700);
+      }
     }
   }, 650);
 }
@@ -490,3 +496,17 @@ function konami() {
 initTerminal();
 $("#year").textContent = new Date().getFullYear();
 $("#cover-sub").textContent = SITE.tagline;
+
+// ---------------- birthday mode (Dec 25) ----------------
+const birthday = isBirthday();
+if (birthday) {
+  document.body.classList.add("bday");
+  setBirthday(true);
+  $("#bday-badge").hidden = false;
+  $("#bday-badge-age").textContent = ageOn();
+  $("#cover-bunting").hidden = false;
+  const strip = $("#bday-strip");
+  strip.hidden = false;
+  strip.innerHTML = `<span class="bday-cake" aria-hidden="true">🎂</span> <b>IT'S IRUMII'S BIRTHDAY 💔</b> <span class="mono">${ageOn()} today · Dec 25</span> <span class="bday-cake" aria-hidden="true">🎉</span>`;
+  POKES.push("Happy birthday, Irumii!! 🎂", "This hat is itchy but it's worth it.", `${ageOn()} years old! That's ${ageOn() * 365} days of anime.`);
+}

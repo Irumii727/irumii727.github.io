@@ -806,7 +806,8 @@ body.tight-corners .mascot-dock { bottom: 56px; }
 /* =====================================================================
    CH.3 MUSIC & GUITAR
    ===================================================================== */
-.music { display: grid; grid-template-columns: 1fr 1.5fr; gap: 26px; align-items: start; }
+/* minmax(0, …): a column may shrink below its content (the fretboard scrolls inside its own box instead) */
+.music { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 26px; align-items: start; }
 .deck { padding: 18px; --c: var(--accent); --c-dark: var(--ink); --c-soft: var(--paper); --c-ink: var(--white); }
 /* the cassette takes on the colours of whatever's loaded */
 .cassette { background: var(--c-dark); border-radius: 14px; padding: 14px; color: var(--ink); transition: background 0.5s; }
@@ -1327,6 +1328,10 @@ ol.game-grid { list-style: none; padding: 0; margin-top: 18px; align-items: star
 .mascot.talk .inku-mouth-closed { display: none; }
 .inku-secret { display: none; }
 .mascot.secret .inku-secret { display: inline; }
+.inku-bday { display: none; }
+.mascot.bday .inku-bday { display: inline; }
+/* the Santa hat sits over the cat ears, so hide the ears (the headband stays) */
+.mascot.bday.secret .inku-secret path:nth-child(-n+4) { display: none; }
 
 .mascot-dock { position: fixed; right: 14px; bottom: 10px; z-index: 40; }
 .dock-mascot { display: block; width: 116px; border: 0; padding: 0; background: none; transition: transform 0.15s; }
@@ -1448,13 +1453,23 @@ body.flash::after {
 /* =====================================================================
    RESPONSIVE + REDUCED MOTION
    ===================================================================== */
+/* tablets: the fretboard needs ~680px, so the player goes on top, cassette and tracklist side by side */
+@media (max-width: 1100px) {
+  .music { grid-template-columns: minmax(0, 1fr); }
+  .music .deck { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .music .deck .tracklist { margin-top: 0; }
+}
 @media (max-width: 900px) {
-  .spread, .profile, .music { grid-template-columns: 1fr; }
+  .spread, .profile, .music { grid-template-columns: minmax(0, 1fr); }
   .strip { grid-template-columns: 1fr; grid-template-areas: "stats" "genres" "activity"; }
   .spread-half:first-child { padding-right: 0; border-right: 0; padding-bottom: 30px; border-bottom: 4px solid var(--ink); }
   .topbar { flex-wrap: wrap; }
   .chapnav { order: 3; flex-basis: 100%; }
   .tools { margin-left: auto; }
+}
+@media (max-width: 640px) {
+  .music .deck { grid-template-columns: minmax(0, 1fr); }
+  .music .deck .tracklist { margin-top: 14px; }
 }
 @media (max-width: 560px) {
   main { padding: 20px 16px 24px; border-width: 0; box-shadow: none; }
@@ -1477,4 +1492,142 @@ body.flash::after {
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* =====================================================================
+   BIRTHDAY MODE (Dec 25): js/birthday.js · preview with ?birthday
+   ===================================================================== */
+/* a string of little flags across the top of the cover */
+.bunting {
+  width: calc(100% + 44px);
+  height: 22px;
+  margin: 0 -22px -8px;
+  border-top: 3px solid var(--ink);
+  background:
+    conic-gradient(from -35deg at 25% 100%, var(--accent) 0 70deg, transparent 0) 0 0 / 56px 20px repeat-x,
+    conic-gradient(from -35deg at 75% 100%, var(--ink) 0 70deg, transparent 0) 0 0 / 56px 20px repeat-x;
+  transform-origin: top;
+  animation: bunting-sway calc(var(--spb) * 4) ease-in-out infinite;
+}
+@keyframes bunting-sway { 50% { transform: scaleY(1.15) skewX(-4deg); } }
+
+/* a starburst stamp next to Inku on the cover */
+.bday-badge {
+  position: absolute;
+  top: 4%;
+  right: 4%;
+  width: 104px;
+  height: 104px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: var(--white);
+  background: var(--accent);
+  clip-path: polygon(50% 0, 60% 16%, 78% 7%, 79% 26%, 98% 28%, 87% 44%, 100% 58%, 82% 66%, 87% 85%, 68% 82%, 58% 100%, 47% 85%, 30% 97%, 27% 78%, 8% 80%, 15% 62%, 0 50%, 15% 38%, 6% 20%, 26% 20%, 28% 3%, 42% 14%);
+  filter: drop-shadow(3px 3px 0 var(--ink));
+  transform: rotate(12deg);
+  line-height: 1;
+  z-index: 2;
+}
+.bday-badge b { font-family: var(--f-sfx); font-weight: 400; font-size: 1.15rem; letter-spacing: 0.04em; }
+.bday-badge span { font-family: var(--f-title); font-size: 2.1rem; }
+body.beat-strong .bday-badge { animation: doki 0.25s ease-out; }
+.sfx-a { z-index: 1; }
+body.bday .sfx-b { display: none; } /* the badge takes its corner... */
+body.bday .sfx-a { top: auto; bottom: 14%; left: 2%; } /* ...so one DOKI moves down */
+
+/* the red strip under the top bar inside the book */
+.bday-strip {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 26px 16px 8px;
+  background:
+    conic-gradient(from -35deg at 25% 100%, var(--paper) 0 70deg, transparent 0) 0 0 / 40px 14px repeat-x,
+    conic-gradient(from -35deg at 75% 100%, var(--ink) 0 70deg, transparent 0) 0 0 / 40px 14px repeat-x,
+    var(--accent);
+  color: var(--white);
+  border-bottom: 4px solid var(--ink);
+  text-align: center;
+}
+.bday-strip b { font-family: var(--f-sfx); font-weight: 400; font-size: 1.5rem; letter-spacing: 0.05em; -webkit-text-stroke: 1px var(--ink); }
+.bday-strip .mono { font-size: 0.8rem; background: var(--ink); padding: 1px 8px; }
+.bday-cake { font-size: 1.3rem; display: inline-block; }
+body.beat .bday-cake, body.beat-strong .bday-cake { animation: doki 0.25s ease-out; }
+
+/* Ch.2: a party hat on the profile picture, confetti all around it */
+.avatar-wrap { position: relative; flex: none; align-self: flex-start; }
+.avatar-wrap.party { margin: 36px 18px 20px; }
+.party-hat {
+  position: absolute;
+  z-index: 3;
+  top: -74px;
+  right: 6px;
+  width: 76px;
+  transform: rotate(16deg);
+  transform-origin: 50% 90%;
+  filter: drop-shadow(3px 3px 0 rgba(17, 17, 17, 0.25));
+  pointer-events: none;
+}
+body.beat-strong .party-hat { animation: hat-hop 0.3s ease-out; }
+@keyframes hat-hop { 40% { transform: rotate(10deg) translateY(-6px); } }
+
+.confetti {
+  position: absolute;
+  width: 8px;
+  height: 14px;
+  pointer-events: none;
+  rotate: var(--r);
+}
+.confetti.red { background: var(--accent); }
+.confetti.ink { background: var(--ink); }
+.confetti.paper { background: var(--white); outline: 2px solid var(--ink); outline-offset: -2px; }
+.confetti.dot { width: 10px; height: 10px; border-radius: 50%; }
+.confetti.tri { width: 12px; height: 11px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.confetti.tri.paper { background: var(--ink); }
+.confetti.squiggle {
+  width: 16px;
+  height: 8px;
+  background: none;
+  outline: 0;
+  border: 3px solid var(--accent);
+  border-color: var(--accent) transparent transparent transparent;
+  border-radius: 50%;
+}
+.confetti.squiggle.ink, .confetti.squiggle.paper { border-top-color: var(--ink); }
+
+/* around the avatar: pops out from behind the frame, then keeps fluttering */
+.confetti.ring {
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  translate: calc(var(--x) - 50%) calc(var(--y) - 50%);
+  animation:
+    confetti-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) var(--pop) backwards,
+    confetti-flutter 2.4s ease-in-out var(--delay) infinite;
+}
+@keyframes confetti-pop { from { translate: -50% -50%; scale: 0; } }
+@keyframes confetti-flutter {
+  25% { rotate: calc(var(--r) + 40deg); transform: translateY(-4px); }
+  75% { rotate: calc(var(--r) - 30deg); transform: translateY(4px); }
+}
+
+/* the shower when the book opens */
+.confetti-rain { position: fixed; inset: 0; z-index: 65; overflow: hidden; pointer-events: none; }
+.confetti.fall { top: -20px; animation: confetti-fall var(--fall) cubic-bezier(0.3, 0.1, 0.6, 1) var(--delay) both; }
+@keyframes confetti-fall {
+  to { transform: translate(var(--sway), 110vh); rotate: calc(var(--r) + 720deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti.ring { animation: none; }
+  .bunting { animation: none; }
+}
+@media (max-width: 640px) {
+  .bday-badge { width: 84px; height: 84px; }
+  .bday-badge span { font-size: 1.7rem; }
 }

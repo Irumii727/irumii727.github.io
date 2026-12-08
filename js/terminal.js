@@ -9,6 +9,7 @@ import { resume, pause, next, state as playerState } from "./player.js";
 import { unlock, ACHIEVEMENTS, has, count } from "./achievements.js";
 import { CHAPTERS } from "./pages.js";
 import { say } from "./mascot.js";
+import { fill, ageOn, isBirthday, daysUntil, confettiRain } from "./birthday.js";
 
 let out, input, panel;
 const history = [];
@@ -27,12 +28,21 @@ const COMMANDS = {
   help: () => {
     print("commands:");
     print("  whoami · watching · reading · stats · chapters · goto <n>");
-    print("  play · stop · next · achievements · socials · credits · hello · clear · exit");
+    print("  play · stop · next · birthday · achievements · socials · credits · hello · clear · exit");
     print("  …and a few secret ones.");
   },
+  birthday: () => {
+    if (isBirthday()) {
+      inku(`🎂 It's TODAY! ${SITE.name} turns ${ageOn()}. Happy birthday!! 💔`);
+      return confettiRain();
+    }
+    const n = daysUntil();
+    inku(`${n} day${n === 1 ? "" : "s"} until ${SITE.name}'s birthday (December 25). Turning ${ageOn() + 1}!`);
+  },
+  bday: () => COMMANDS.birthday(),
   whoami: () => {
-    inku(`${SITE.name}. ${SITE.playerClass}.`);
-    print(SITE.bio);
+    inku(`${SITE.name}. ${fill(SITE.playerClass)}.`);
+    print(fill(SITE.bio));
   },
   async watching() {
     inku("checking AniList…");
