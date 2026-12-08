@@ -28,7 +28,7 @@ const COMMANDS = {
   help: () => {
     print("commands:");
     print("  whoami · watching · reading · stats · chapters · goto <n>");
-    print("  play · stop · next · birthday · achievements · socials · credits · hello · clear · exit");
+    print("  play · stop · next · maimai · birthday · achievements · socials · credits · hello · clear · exit");
     print("  …and a few secret ones.");
   },
   birthday: () => {
@@ -40,6 +40,13 @@ const COMMANDS = {
     inku(`${n} day${n === 1 ? "" : "s"} until ${SITE.name}'s birthday (December 25). Turning ${ageOn() + 1}!`);
   },
   bday: () => COMMANDS.birthday(),
+  maimai: () => {
+    const m = SITE.maimai;
+    inku(`DX RATING ${m.rating}! ${m.rating >= 14000 ? "" : `${14000 - m.rating} more to GOLD.`}`);
+    print(`  ${m.plays} plays · ${m.branches.length} branches visited:`);
+    m.branches.forEach((b, i) => print(`  ${String(i + 1).padStart(2, "0")}  ${b.name}${b.aime ? "  ★ Aime card" : ""}`));
+    print("  (type goto 4 and scroll down for the maimai corner)");
+  },
   whoami: () => {
     inku(`${SITE.name}. ${fill(SITE.playerClass)}.`);
     print(fill(SITE.bio));

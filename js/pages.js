@@ -203,8 +203,10 @@ export function renderGames() {
           <span class="mono small">${esc(g.genre)}${g.status ? ` · ${esc(g.status)}` : ""}</span>
           ${g.note ? `<p class="game-note">${esc(g.note)}</p>` : ""}
           ${g.facts?.length ? `<dl class="game-facts">${g.facts.map(([k, v]) => `<div><dt class="mono">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
+          ${/maimai/i.test(g.title) && SITE.maimai ? `<button class="corner-link" type="button" data-goto-corner>enter the maimai corner ↓</button>` : ""}
         </li>`).join("")}
     </ol>
+    ${maimaiCorner()}
     ${SITE.honorary?.length ? `
     <section class="panel pad honorary">
       <h4 class="sfx-title small">STILL INSTALLED <span class="muted small">(honorary games)</span></h4>
@@ -218,6 +220,102 @@ export function renderGames() {
       </ul>
     </section>` : ""}
     <div class="panel pad"><h4 class="sfx-title small">MY SETUP</h4><ul class="plain">${SITE.setup.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>`;
+
+  $("#games [data-goto-corner]")?.addEventListener("click", () => {
+    $("#maimai-corner").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  watchCorner();
+}
+
+// ---------------- Ch.4 maimai corner ----------------
+// maimai DX rating colours (current DX rating scale, from RemyWiki "maimai DX:Rating")
+const TIERS = [
+  { name: "WHITE", from: 0 },
+  { name: "BLUE", from: 1000 },
+  { name: "GREEN", from: 2000 },
+  { name: "YELLOW", from: 4000 },
+  { name: "RED", from: 7000 },
+  { name: "PURPLE", from: 10000 },
+  { name: "BRONZE", from: 12000 },
+  { name: "SILVER", from: 13000 },
+  { name: "GOLD", from: 14000 },
+  { name: "PLATINUM", from: 14500 },
+  { name: "RAINBOW", from: 15000 },
+];
+
+function maimaiCorner() {
+  const m = SITE.maimai;
+  if (!m) return "";
+  const t = TIERS.findLastIndex((x) => m.rating >= x.from);
+  const tier = TIERS[t];
+  const next = TIERS[t + 1];
+  const pct = next ? ((m.rating - tier.from) / (next.from - tier.from)) * 100 : 100;
+  const start = new Date(m.firstCredit + "T00:00:00");
+  const days = Math.max(1, Math.floor((Date.now() - start) / 86400000));
+  const perWeek = (m.plays / (days / 7)).toFixed(1);
+
+  return `
+    <section class="maimai-corner panel" id="maimai-corner" aria-labelledby="maimai-corner-title">
+      <header class="mc-head">
+        <h3 class="sfx-title" id="maimai-corner-title">MAIMAI CORNER</h3>
+        <span class="mc-jp">まいまいコーナー</span>
+      </header>
+
+      <div class="mc-top">
+        <div class="mc-rating tier-${tier.name.toLowerCase()}">
+          <small class="mono">DX RATING</small>
+          <b>${m.rating}</b>
+          <span class="mc-plate">${tier.name}</span>
+        </div>
+        <div class="mc-meter">
+          ${next ? `
+          <div class="mc-bar tier-${tier.name.toLowerCase()}" style="--pct:${pct.toFixed(1)}%" role="meter" aria-valuemin="${tier.from}" aria-valuemax="${next.from}" aria-valuenow="${m.rating}" aria-label="Progress from ${tier.name} to ${next.name}">
+            <span class="mc-fill"></span>
+          </div>
+          <div class="mc-ends mono"><span>${tier.from}</span><span><b>${next.from - m.rating}</b> to ${next.name}</span><span>${next.from}</span></div>
+          ` : `<p class="mc-ends mono">Top colour reached. Rainbow!!</p>`}
+          <ol class="mc-ladder" aria-label="Rating colours">
+            ${TIERS.map((x, i) => `<li class="tier-${x.name.toLowerCase()}${i === t ? " now" : i < t ? " done" : ""}" title="${x.name} ${x.from}+"></li>`).join("")}
+          </ol>
+        </div>
+      </div>
+
+      <div class="mc-stats">
+        <div><b>${days}</b><span class="mono">days since my first credit</span></div>
+        <div><b>${m.plays}</b><span class="mono">plays</span></div>
+        <div><b>~${perWeek}</b><span class="mono">credits a week</span></div>
+        <div><b>${m.branches.length}</b><span class="mono">branches visited</span></div>
+      </div>
+
+      <h4 class="sfx-title small">ARCADE STAMP CARD <span class="muted small">(every branch I've played at)</span></h4>
+      ${m.branches.some((b) => b.photo) ? `<p class="muted small mc-hint">Hover or tap a stamp to see it in colour. Mall photos from Wikimedia Commons, credited in the afterword.</p>` : ""}
+      <ol class="stamp-card">
+        ${m.branches.map((b, i) => `
+          <li class="stamp${b.aime ? " aime" : ""}${b.photo ? " has-photo" : ""}" style="--i:${i};--r:${((i * 37) % 17) - 8}deg"${b.photo ? ` tabindex="0"` : ""}>
+            ${b.photo ? `<img class="stamp-photo" src="${esc(b.photo.src)}" alt="Outside ${esc(b.name.replace(/^Timezone /, ""))}" loading="lazy" decoding="async" title="Photo: ${esc(b.photo.by)}, ${esc(b.photo.license)} (Wikimedia Commons)">` : ""}
+            <span class="stamp-no mono">${String(i + 1).padStart(2, "0")}</span>
+            <span class="stamp-label">
+              <b>${esc(b.name)}</b>
+              ${b.area ? `<span class="stamp-area mono">${esc(b.area)}</span>` : ""}
+            </span>
+            ${b.aime ? `<span class="stamp-aime">AIME</span>` : ""}
+            ${b.note ? `<i class="stamp-note">${esc(b.note)}</i>` : ""}
+          </li>`).join("")}
+      </ol>
+    </section>`;
+}
+
+/** The corner counts as found once most of it has been on screen. */
+function watchCorner() {
+  const corner = $("#maimai-corner");
+  if (!corner) return;
+  const io = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    corner.classList.add("seen"); // starts the meter + stamp animations
+    unlock("maimai");
+    io.disconnect();
+  }, { threshold: 0.35 });
+  io.observe(corner);
 }
 
 // ---------------- Ch.5 workshop ----------------
@@ -277,6 +375,12 @@ const FONTS = [
 
 const link = (text, url) => (url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text));
 const isPlaceholder = (s) => /placeholder/i.test(s || "");
+const LICENSES = {
+  "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
+  "CC0": "https://creativecommons.org/publicdomain/zero/1.0/",
+};
+const licenseLink = (name) => link(name, LICENSES[name]);
 
 function creditList(items) {
   const real = items.filter((x) => x && !isPlaceholder(x.main) && !isPlaceholder(x.sub));
@@ -304,6 +408,14 @@ export async function renderCredits() {
     mainHTML: link(w.title, w.url),
     sub: w.credit || `My own work. © ${me}.`,
   })));
+
+  const photoBranches = (SITE.maimai?.branches || []).filter((b) => b.photo);
+  const branchPhotos = photoBranches.length ? creditList(photoBranches.map((b) => ({
+    main: b.name,
+    mainHTML: link(b.name.replace(/^Timezone /, ""), b.photo.link),
+    sub: `photo by ${b.photo.by} · ${b.photo.license}`,
+    subHTML: `photo by ${esc(b.photo.by)} · ${licenseLink(b.photo.license)}`,
+  }))) : "";
 
   const extra = (SITE.credits || []).filter((c) => !isPlaceholder(c.what));
 
@@ -343,6 +455,9 @@ export async function renderCredits() {
       <section class="panel pad"><h4 class="sfx-title small">MUSIC</h4>${music}</section>
       <section class="panel pad"><h4 class="sfx-title small">GAMES</h4>${games}</section>
       <section class="panel pad"><h4 class="sfx-title small">WORKSHOP</h4>${work}</section>
+      ${branchPhotos.length ? `<section class="panel pad"><h4 class="sfx-title small">MAIMAI CORNER PHOTOS</h4>
+        <p class="small">Mall photos from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>,
+        resized and shown in black &amp; white ink. Each keeps its original license.</p>${branchPhotos}</section>` : ""}
       ${extra.length ? `<section class="panel pad"><h4 class="sfx-title small">OTHER CREDITS</h4>${creditList(extra.map((c) => ({
         main: c.what, sub: `© ${c.owner}${c.license ? ` · ${c.license}` : ""}`, subHTML: `© ${link(c.owner, c.url)}${c.license ? ` · ${esc(c.license)}` : ""}`,
       })))}</section>` : ""}

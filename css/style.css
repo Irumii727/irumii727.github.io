@@ -1078,6 +1078,139 @@ ol.game-grid { list-style: none; padding: 0; margin-top: 18px; align-items: star
 .game-facts dt { font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .game-facts dd { margin: 0; font-weight: 900; }
 @media (max-width: 560px) { .game-card.featured { grid-column: auto; } }
+/* the maimai corner (Ch.4): rating meter, stats and an arcade stamp card */
+.corner-link {
+  justify-self: start;
+  margin-top: 6px;
+  border: 3px solid var(--ink);
+  background: var(--accent);
+  color: var(--white);
+  font-family: var(--f-sfx); font-weight: 700; font-synthesis: none;
+  font-size: 1.1rem;
+  letter-spacing: 0.05em;
+  padding: 2px 12px 0;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: translate 0.12s, box-shadow 0.12s;
+}
+.corner-link:hover { translate: -2px -2px; box-shadow: 5px 5px 0 var(--ink); }
+.tier-white { --tier: #f2f2f2; }
+.tier-blue { --tier: #2f7de1; }
+.tier-green { --tier: #2fa84f; }
+.tier-yellow { --tier: #f2c230; }
+.tier-red { --tier: #e8202a; }
+.tier-purple { --tier: #8e44d6; }
+.tier-bronze { --tier: linear-gradient(135deg, #e0a66a, #8a5428 55%, #c98a4b); }
+.tier-silver { --tier: linear-gradient(135deg, #ffffff, #aeb5bf 40%, #eef0f3 60%, #8d949e); }
+.tier-gold { --tier: linear-gradient(135deg, #fff1a8, #d4a017 45%, #ffe27a 65%, #b8860b); }
+.tier-platinum { --tier: linear-gradient(135deg, #ffffff, #b7e3ef 45%, #f4fdff 65%, #9fc9d6); }
+.tier-rainbow { --tier: linear-gradient(90deg, #ff4d6d, #ffb84d, #ffe14d, #4dd88a, #4dc3ff, #8a6dff, #e46dff); }
+
+.maimai-corner { margin-bottom: 28px; padding: 22px; border-color: var(--accent); scroll-margin-top: 130px; }
+.mc-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 14px; }
+.mc-head h3 { margin: 0; }
+.mc-jp { font-weight: 900; color: var(--accent); }
+.mc-top { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 22px; align-items: center; }
+.mc-rating { display: grid; justify-items: start; gap: 2px; }
+.mc-rating small { font-size: 0.72rem; color: var(--muted); }
+.mc-rating b { font-family: var(--f-title); font-weight: 900; font-synthesis: none; font-size: 3.1rem; line-height: 1; text-shadow: 4px 4px 0 var(--accent); }
+.mc-plate {
+  margin-top: 6px;
+  padding: 1px 14px 0;
+  font-family: var(--f-sfx); font-weight: 700; font-synthesis: none;
+  font-size: 1.25rem;
+  letter-spacing: 0.12em;
+  background: var(--tier);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(-3deg);
+}
+.mc-bar { position: relative; height: 28px; border: 4px solid var(--ink); background: var(--tone) var(--white); background-size: var(--tone-size); box-shadow: 4px 4px 0 var(--ink); }
+.mc-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--tier); border-right: 3px solid var(--ink); transition: width 1.4s cubic-bezier(0.2, 0.8, 0.3, 1) 0.2s; }
+.maimai-corner.seen .mc-fill { width: var(--pct); }
+.mc-ends { display: flex; justify-content: space-between; gap: 8px; margin: 10px 0 0; font-size: 0.75rem; color: var(--muted); }
+.mc-ends b { color: var(--accent); font-size: 1rem; }
+.mc-ladder { list-style: none; display: flex; gap: 4px; padding: 0; margin: 14px 0 0; }
+.mc-ladder li { flex: 1; height: 12px; background: var(--tier); border: 2px solid var(--ink); opacity: 0.3; }
+.mc-ladder li.done { opacity: 1; }
+.mc-ladder li.now { opacity: 1; height: 20px; margin-top: -4px; outline: 3px solid var(--accent); outline-offset: 1px; }
+
+.mc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 22px 0 24px; }
+.mc-stats div { display: grid; gap: 2px; padding: 10px 12px; background: var(--ink); color: var(--white); box-shadow: 4px 4px 0 var(--accent); }
+.mc-stats b { font-family: var(--f-title); font-weight: 900; font-synthesis: none; font-size: 1.9rem; line-height: 1.1; }
+.mc-stats span { font-size: 0.7rem; color: #cfcac0; }
+
+/* each branch is an ink stamp; they stamp down one by one when the corner scrolls into view */
+.stamp-card { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px 14px; }
+.stamp {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 18px 14px;
+  text-align: center;
+  color: var(--ink);
+  border: 3px solid currentColor;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 6px currentColor;
+  background: radial-gradient(circle, transparent 58%, rgba(17, 17, 17, 0.05) 100%);
+  transform: rotate(var(--r));
+  mix-blend-mode: multiply;
+}
+.stamp b { font-weight: 900; font-size: 0.88rem; line-height: 1.15; overflow-wrap: anywhere; }
+.stamp-no { position: absolute; top: 9%; font-size: 0.7rem; font-weight: 500; }
+.stamp-area { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.stamp.aime { color: var(--accent); background: radial-gradient(circle, rgba(232, 32, 42, 0.07) 55%, rgba(232, 32, 42, 0.16) 100%); }
+.stamp-aime {
+  position: absolute;
+  bottom: 14%;
+  padding: 0 8px;
+  background: var(--accent);
+  color: var(--white);
+  font-family: var(--f-sfx); font-weight: 700; font-synthesis: none;
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+  transform: rotate(-6deg);
+}
+/* stamps with a photo: the photo fills the ring in black & white ink, colour on hover/tap */
+.stamp.has-photo { justify-content: flex-end; padding: 0 8px 9%; cursor: pointer; outline: none; }
+.stamp.has-photo .stamp-label b { font-size: 0.76rem; }
+.stamp.has-photo .stamp-area { font-size: 0.6rem; }
+.stamp-photo {
+  position: absolute;
+  inset: 7px;
+  width: calc(100% - 14px);
+  height: calc(100% - 14px);
+  border-radius: 50%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.25) brightness(1.08);
+  transition: filter 0.25s;
+}
+.stamp.aime .stamp-photo { filter: grayscale(1) sepia(1) hue-rotate(-50deg) saturate(3.2) contrast(1.1) brightness(1.05); }
+.stamp.has-photo:hover .stamp-photo, .stamp.has-photo:focus-visible .stamp-photo, .stamp.has-photo:active .stamp-photo { filter: none; }
+.stamp.has-photo:focus-visible { box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 6px currentColor, 0 0 0 4px var(--accent); }
+.stamp-label { position: relative; display: grid; gap: 1px; max-width: 92%; padding: 3px 8px 2px; background: var(--paper); border: 2px solid currentColor; box-shadow: 2px 2px 0 currentColor; }
+.stamp.has-photo .stamp-label { rotate: -3deg; }
+.stamp.has-photo .stamp-no { z-index: 1; top: 5%; padding: 0 6px; background: var(--paper); border: 2px solid currentColor; border-radius: 99px; }
+.stamp.has-photo .stamp-aime { bottom: auto; top: 16%; right: -2%; z-index: 1; box-shadow: 2px 2px 0 var(--ink); }
+.stamp:not(.has-photo) .stamp-label { background: none; border: 0; box-shadow: none; }
+.mc-hint { margin: -4px 0 0; }
+.stamp-note { position: absolute; top: 100%; left: 50%; width: max-content; max-width: 160px; translate: -50% 2px; font-size: 0.72rem; font-weight: 700; color: var(--accent); }
+.stamp.aime { margin-bottom: 18px; }
+.maimai-corner:not(.seen) .stamp { opacity: 0; }
+.maimai-corner.seen .stamp { animation: stamp-down 0.38s cubic-bezier(0.5, 0, 0.75, 0) backwards; animation-delay: calc(0.5s + var(--i) * 0.12s); }
+@keyframes stamp-down {
+  from { opacity: 0; scale: 1.8; }
+  80% { opacity: 1; scale: 0.94; }
+}
+@media (max-width: 640px) {
+  .mc-top { grid-template-columns: minmax(0, 1fr); }
+  .stamp-card { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .maimai-corner { padding: 16px; }
+}
+
 /* honorary games: a smaller shelf under the Top 10 */
 .honorary { margin-bottom: 28px; }
 .honor-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }

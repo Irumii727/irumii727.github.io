@@ -4,6 +4,10 @@
 //  Everything marked "placeholder" is waiting for your real info.
 // =====================================================================
 
+// maimai numbers, used on the Top 10 card AND in the maimai corner: update them here, once.
+const MAIMAI_RATING = 13554;
+const MAIMAI_PLAYS = 332;
+
 export const SITE = {
   name: "Irumii",
   tagline: "anime · manga · guitar · games · vibe-code",
@@ -97,13 +101,13 @@ export const SITE = {
   // featured: true makes the card twice as wide
   games: [
     { title: "maimai DX", genre: "Rhythm · Arcade", status: "Playing since Jan 2026", by: "SEGA",
-      rank: "13554", rankLabel: "RATING", featured: true,
+      rank: String(MAIMAI_RATING), rankLabel: "RATING", featured: true,
       note: "Going to different branches just to visit their maimai cabs is a hobby now.",
       facts: [
         ["Dan", "七段"],
         ["Class", "B5"],
         ["Stars", "★ 188"],
-        ["Total plays", "332"],
+        ["Total plays", String(MAIMAI_PLAYS)],
         ["Best score", "Break The Speakers · 100.7263% SSS+"],
         ["SSS+ / SSS / FC", "12 / 53 / 57"],
       ] },
@@ -117,6 +121,41 @@ export const SITE = {
     { title: "osu!", genre: "Rhythm", by: "ppy Pty Ltd" },
     { title: "Roblox", genre: "Sandbox · Everything", by: "Roblox Corporation" },
   ],
+  // ---------- maimai corner (in Ch.4, under the Top 10) ----------
+  // firstCredit: the day of my first maimai credit (2nd week of January 2026).
+  // branches: every arcade I've played maimai at, in the order I visited. aime: true marks the special one.
+  // photo: optional picture for the stamp. Use your own photos, or freely licensed ones (credit them: by + license + link).
+  //   Current mall photos are from Wikimedia Commons; the Credits page lists them automatically.
+  maimai: {
+    rating: MAIMAI_RATING,
+    plays: MAIMAI_PLAYS,
+    firstCredit: "2026-01-08",
+    branches: [
+      { name: "Timezone SM Mall of Asia", area: "Pasay",
+        photo: { src: "assets/maimai/moa.jpg", by: "Ralff Nestor Nacor", license: "CC BY-SA 4.0", link: "https://commons.wikimedia.org/wiki/File:SM_Mall_of_Asia,_Pasay,_Sep_2025_(1).jpg" } },
+      { name: "SM Megamall", area: "Mandaluyong",
+        photo: { src: "assets/maimai/megamall.jpg", by: "Ralff Nestor Nacor", license: "CC BY-SA 4.0", link: "https://commons.wikimedia.org/wiki/File:SM_Megamall,_Ortigas_Center,_Apr_2025.jpg" } },
+      { name: "SM Sta. Mesa", area: "Manila",
+        photo: { src: "assets/maimai/stamesa.jpg", by: "Ralff Nestor Nacor", license: "CC BY-SA 4.0", link: "https://commons.wikimedia.org/wiki/File:SM_City_Sta._Mesa,_Q.C.,_Jul_2026_(1).jpg" } },
+      { name: "SM San Lazaro", area: "Manila", aime: true, note: "where I bought my Aime card",
+        photo: { src: "assets/maimai/sanlazaro.jpg", by: "SuperFranztendo 64", license: "CC BY-SA 4.0", link: "https://commons.wikimedia.org/wiki/File:SM_CITY_SAN_LAZARO_2023.jpg" } },
+      { name: "SM Marikina", area: "Marikina",
+        photo: { src: "assets/maimai/marikina.jpg", by: "Ralff Nestor Nacor", license: "CC BY-SA 4.0", link: "https://commons.wikimedia.org/wiki/File:SM_City_Marikina,_Dec_2023.jpg" } },
+      { name: "SM Grand Central", area: "Caloocan",
+        photo: { src: "assets/maimai/grandcentral.jpg", by: "Ralff Nestor Nacor", license: "CC BY-SA 4.0", link: "https://commons.wikimedia.org/wiki/File:SM_City_Grand_Central,_Caloocan,_June_2025.jpg" } },
+      { name: "SM North EDSA", area: "Quezon City",
+        photo: { src: "assets/maimai/northedsa.jpg", by: "Ralff Nestor Nacor", license: "CC BY-SA 4.0", link: "https://commons.wikimedia.org/wiki/File:SM_City_North_EDSA,_Q.C.,_Aug_2025.jpg" } },
+      { name: "Timezone Glorietta 4", area: "Makati",
+        photo: { src: "assets/maimai/glorietta.jpg", by: "ScarletViolet", license: "CC BY-SA 4.0", link: "https://commons.wikimedia.org/wiki/File:Glorietta_2024.jpg" } },
+      { name: "Timezone Gateway 2", area: "Cubao",
+        photo: { src: "assets/maimai/gateway.jpg", by: "Ralff Nestor Nacor", license: "CC BY-SA 4.0", link: "https://commons.wikimedia.org/wiki/File:Gateway_Mall_2,_Araneta_City,_Cubao,_Q.C.,_Sep_2026_(3).jpg" } },
+      { name: "Timezone Robinsons Magnolia", area: "Quezon City",
+        photo: { src: "assets/maimai/magnolia.jpg", by: "Judgefloro", license: "Public domain", link: "https://commons.wikimedia.org/wiki/File:09789jfAurora_Boulevard_Landmarks_Magnolia_Kaunlaran_Robinsons_Quezon_Cityfvf_18.jpg" } },
+      { name: "QPower Station, Power Plant Mall", area: "Rockwell",
+        photo: { src: "assets/maimai/powerplant.jpg", by: "RFNirmala", license: "CC0", link: "https://commons.wikimedia.org/wiki/File:Rockwell_Power_Plant_Mall_C_(Dec_6,_2024).jpg" } },
+    ],
+  },
+
   // Honorary games: still installed (or retired, but not forgotten). tag shows as a little stamp.
   honorary: [
     { title: "Guilty Gear -Strive-", genre: "Fighting", by: "Arc System Works" },
