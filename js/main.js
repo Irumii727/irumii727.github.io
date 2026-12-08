@@ -3,7 +3,7 @@
 // =====================================================================
 import { SITE } from "./config.js";
 import { $, $$ } from "./util.js";
-import { onBeat, nearestBeat, secondsPerBeat, setSound, isSoundOn, soundPreferred, sfx, audio } from "./beat.js";
+import { onBeat, nearestBeat, secondsPerBeat, beatTime, now as beatNow, setSound, isSoundOn, soundPreferred, sfx, audio } from "./beat.js";
 import { mountMascot, bob, jump, say, setSecret, POKES } from "./mascot.js";
 import { unlock, has, renderList, toast } from "./achievements.js";
 import { renderAniList } from "./anilist.js";
@@ -16,6 +16,13 @@ document.documentElement.style.setProperty("--spb", `${secondsPerBeat}s`);
 
 // ---------------- mascots ----------------
 mountMascot($("#cover-mascot"));
+/** Line the cover dance up with the beat clock, so Inku lands exactly on each beat. */
+function syncGroove() {
+  const period = secondsPerBeat * 2;
+  const phase = (((beatNow() - beatTime(0)) % period) + period) % period;
+  $("#cover-mascot").style.setProperty("--groove-delay", `${(-phase).toFixed(3)}s`);
+}
+syncGroove();
 mountMascot($("#dock-mascot"));
 if (has("konami")) setSecret(true);
 
@@ -106,6 +113,7 @@ function backToCover() {
   $("#mascot-dock").hidden = true;
   const title = $("#title");
   title.classList.remove("leaving");
+  syncGroove(); // the dance restarts when the cover shows again
   title.hidden = false;
   title.classList.add("returning");
   setTimeout(() => title.classList.remove("returning"), 600);
@@ -406,7 +414,6 @@ function coverKey(key) {
 function openSecret() {
   sfx.judge("PERFECT");
   $("#secret-page").hidden = false;
-  unlock("secret");
   $("#secret-btn").focus({ preventScroll: true });
 }
 function closeSecret() {
@@ -414,6 +421,9 @@ function closeSecret() {
   $("#press-start").focus({ preventScroll: true });
 }
 $("#secret-back").addEventListener("click", closeSecret);
+// no spoilers: the achievement only pops once they actually press the button
+$("#secret-btn").addEventListener("click", () => unlock("secret"));
+$("#secret-btn").addEventListener("auxclick", (e) => { if (e.button === 1) unlock("secret"); }); // middle-click = new tab too
 
 document.addEventListener("keydown", (e) => {
   const typing = e.target instanceof Element && e.target.closest("input, textarea");

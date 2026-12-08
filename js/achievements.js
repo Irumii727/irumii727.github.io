@@ -15,7 +15,7 @@ export const ACHIEVEMENTS = [
   { id: "explorer", name: "Completionist", desc: "Visited every chapter." },
   { id: "konami", name: "Omake Unlocked", desc: "Entered the secret code." },
   { id: "sudo", name: "Nice Try", desc: "Tried to sudo your way in." },
-  { id: "secret", name: "You Know The Rules", desc: "Found the secret page on the cover." },
+  { id: "secret", name: "You Know The Rules", desc: "Pressed the button on the secret page. No regrets." },
 ];
 
 const KEY = "irumii-achievements";

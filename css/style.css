@@ -1064,27 +1064,71 @@ body.tight-corners .mascot-dock { bottom: 56px; }
 /* head tilts left/right on alternate beats */
 .mascot.tilt-l .inku-head { rotate: -6deg; }
 .mascot.tilt-r .inku-head { rotate: 6deg; }
-/* arms pump on the strong beat */
-.mascot .inku-arm-l { transform-box: view-box; transform-origin: 62px 172px; }
-.mascot .inku-arm-r { transform-box: view-box; transform-origin: 138px 172px; }
+/* arms pump on the strong beat (hinged at the shoulders) */
+.mascot .inku-arm-l { transform-box: view-box; transform-origin: 68px 170px; }
+.mascot .inku-arm-r { transform-box: view-box; transform-origin: 132px 170px; }
+.mascot .inku-leg-l { transform-box: view-box; transform-origin: 87px 206px; }
+.mascot .inku-leg-r { transform-box: view-box; transform-origin: 113px 206px; }
+.mascot .inku-fig, .mascot .inku-shadow { transform-box: view-box; transform-origin: 100px 238px; }
 .mascot.pump .inku-arm-l { animation: arm-l 0.4s ease-out; }
 .mascot.pump .inku-arm-r { animation: arm-r 0.4s ease-out; }
 @keyframes arm-l { 35% { transform: rotate(48deg) translateY(-6px); } }
 @keyframes arm-r { 35% { transform: rotate(-48deg) translateY(-6px); } }
-/* title-screen mascot: gentle float + a hop on PERFECT */
-.cover-mascot svg { animation: float calc(var(--spb) * 4) ease-in-out infinite; }
-@keyframes float {
-  0%, 100% { transform: translateY(0) rotate(-2deg); }
-  50% { transform: translateY(-10px) rotate(2deg); }
+
+/* ---------- the cover dance ----------
+   One smooth groove, two beats long, synced to the site's beat clock
+   (main.js sets --groove-delay so the landings hit right on the beat):
+   beat 1: land + squash, then bounce up leaning left, left hand up, left foot kicks
+   beat 2: land + squash, then bounce up leaning right, right hand up, right foot kicks
+   The head sways against the body so Inku keeps looking at you. */
+.mascot.cover-mascot { --groove: calc(var(--spb) * 2); }
+.mascot.cover-mascot .inku-fig { animation: groove var(--groove) infinite var(--groove-delay, 0s); }
+.mascot.cover-mascot .inku-shadow { animation: groove-shadow var(--groove) infinite var(--groove-delay, 0s); }
+.mascot.cover-mascot .inku-head,
+.mascot.cover-mascot.bob .inku-head { rotate: 0deg; transition: none; animation: groove-head var(--groove) infinite var(--groove-delay, 0s); }
+.mascot.cover-mascot .inku-body,
+.mascot.cover-mascot.bob .inku-body { animation: none; }
+.mascot.cover-mascot .inku-arm-l,
+.mascot.cover-mascot.pump .inku-arm-l { animation: groove-arm-l var(--groove) infinite var(--groove-delay, 0s); }
+.mascot.cover-mascot .inku-arm-r,
+.mascot.cover-mascot.pump .inku-arm-r { animation: groove-arm-r var(--groove) infinite var(--groove-delay, 0s); }
+.mascot.cover-mascot .inku-leg-l { animation: groove-leg-l var(--groove) infinite var(--groove-delay, 0s); }
+.mascot.cover-mascot .inku-leg-r { animation: groove-leg-r var(--groove) infinite var(--groove-delay, 0s); }
+
+/* 0% and 50% are the beats: a quick drop into the landing, a springy rise out of it */
+@keyframes groove {
+  0%, 100% { transform: translateY(2px) scale(1.08, 0.92); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  22% { transform: translateY(-16px) scale(0.97, 1.04) rotate(-5deg); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4); }
+  50% { transform: translateY(2px) scale(1.08, 0.92); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  72% { transform: translateY(-16px) scale(0.97, 1.04) rotate(5deg); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4); }
 }
-/* on the cover Inku really dances: hops every beat, big head tilts, waving arms */
-.cover-mascot.bob { animation: cover-hop calc(var(--spb) * 0.8) cubic-bezier(0.3, 1.6, 0.5, 1); }
-@keyframes cover-hop { 30% { transform: translateY(-14px) scale(1.04, 0.97); } 55% { transform: translateY(0) scale(0.97, 1.03); } }
-.cover-mascot.tilt-l .inku-head { rotate: -12deg; }
-.cover-mascot.tilt-r .inku-head { rotate: 12deg; }
-.cover-mascot .inku-arm-l, .cover-mascot .inku-arm-r { transition: rotate 0.18s cubic-bezier(0.3, 1.6, 0.5, 1); }
-.cover-mascot.tilt-l .inku-arm-l { rotate: 40deg; }
-.cover-mascot.tilt-r .inku-arm-r { rotate: -40deg; }
+@keyframes groove-shadow {
+  0%, 50%, 100% { transform: scale(1.12, 1); opacity: 1; }
+  22%, 72% { transform: scale(0.72, 0.8); opacity: 0.55; }
+}
+@keyframes groove-head {
+  0%, 50%, 100% { transform: translateY(3px) rotate(0deg); }
+  25% { transform: translateY(-2px) rotate(9deg); }
+  75% { transform: translateY(-2px) rotate(-9deg); }
+}
+@keyframes groove-arm-l {
+  0%, 50%, 100% { transform: rotate(8deg); }
+  25% { transform: rotate(105deg); }
+  75% { transform: rotate(-6deg); }
+}
+@keyframes groove-arm-r {
+  0%, 50%, 100% { transform: rotate(-8deg); }
+  25% { transform: rotate(6deg); }
+  75% { transform: rotate(-105deg); }
+}
+@keyframes groove-leg-l {
+  0%, 50%, 100% { transform: none; }
+  25% { transform: translate(-2px, -4px) rotate(18deg); }
+}
+@keyframes groove-leg-r {
+  0%, 50%, 100% { transform: none; }
+  75% { transform: translate(2px, -4px) rotate(-18deg); }
+}
 .cover-note {
   position: absolute;
   top: 34%;

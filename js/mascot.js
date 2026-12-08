@@ -11,20 +11,35 @@ const SVG = `
       <circle cx="3" cy="3" r="1.3" fill="#111"/>
     </pattern>
   </defs>
-  <ellipse cx="100" cy="238" rx="54" ry="6" fill="url(#tone)"/>
+  <ellipse class="inku-shadow" cx="100" cy="239" rx="44" ry="5.5" fill="#111" fill-opacity="0.2"/>
+  <g class="inku-fig">
   <g class="inku-body">
-    <!-- legs -->
-    <rect x="76" y="214" width="18" height="22" rx="8" fill="#fff" stroke="#111" stroke-width="5"/>
-    <rect x="106" y="214" width="18" height="22" rx="8" fill="#fff" stroke="#111" stroke-width="5"/>
-    <!-- hoodie -->
-    <path d="M62 160 Q54 196 60 222 L140 222 Q146 196 138 160 Z" fill="#fff" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
-    <path d="M60 200 Q100 210 140 200 L140 222 L60 222 Z" fill="url(#tone)"/>
-    <text x="100" y="206" text-anchor="middle" font-size="26" fill="var(--accent,#e8202a)" font-family="serif">♪</text>
-    <!-- arms -->
-    <g class="inku-arm-l"><ellipse cx="54" cy="188" rx="11" ry="18" fill="#fff" stroke="#111" stroke-width="5" transform="rotate(18 54 188)"/></g>
-    <g class="inku-arm-r"><ellipse cx="146" cy="188" rx="11" ry="18" fill="#fff" stroke="#111" stroke-width="5" transform="rotate(-18 146 188)"/></g>
+    <!-- legs + little shoes -->
+    <g class="inku-leg-l">
+      <rect x="79" y="204" width="16" height="24" rx="7" fill="#fff" stroke="#111" stroke-width="5"/>
+      <ellipse cx="85" cy="231" rx="13" ry="7" fill="#111"/>
+    </g>
+    <g class="inku-leg-r">
+      <rect x="105" y="204" width="16" height="24" rx="7" fill="#fff" stroke="#111" stroke-width="5"/>
+      <ellipse cx="115" cy="231" rx="13" ry="7" fill="#111"/>
+    </g>
+    <!-- hoodie: a soft bean shape with a front pocket -->
+    <path d="M68 158 C58 178 55 202 62 214 Q100 226 138 214 C145 202 142 178 132 158 Z" fill="#fff" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M78 197 Q100 192 122 197 L125 211 Q100 217 75 211 Z" fill="none" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/>
+    <text x="100" y="211" text-anchor="middle" font-size="15" font-weight="700" fill="var(--accent,#e8202a)" font-family="serif">♪</text>
+    <!-- arms: sleeves (ink outline + white fill) ending in round hands, hinged at the shoulder -->
+    <g class="inku-arm-l">
+      <path d="M68 170 Q54 184 52 200" stroke="#111" stroke-width="18" fill="none" stroke-linecap="round"/>
+      <path d="M68 170 Q54 184 52 200" stroke="#fff" stroke-width="8.5" fill="none" stroke-linecap="round"/>
+      <circle cx="52" cy="204" r="8.5" fill="#fff" stroke="#111" stroke-width="4.5"/>
+    </g>
+    <g class="inku-arm-r">
+      <path d="M132 170 Q146 184 148 200" stroke="#111" stroke-width="18" fill="none" stroke-linecap="round"/>
+      <path d="M132 170 Q146 184 148 200" stroke="#fff" stroke-width="8.5" fill="none" stroke-linecap="round"/>
+      <circle cx="148" cy="204" r="8.5" fill="#fff" stroke="#111" stroke-width="4.5"/>
+    </g>
     <!-- scarf -->
-    <path d="M120 168 L134 206 L114 199 Z" fill="var(--accent,#e8202a)" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M117 168 L130 193 L111 188 Z" fill="var(--accent,#e8202a)" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
     <path d="M62 156 Q100 174 138 156 L138 169 Q100 188 62 169 Z" fill="var(--accent,#e8202a)" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
   </g>
   <g class="inku-head">
@@ -69,6 +84,7 @@ const SVG = `
     <!-- mouth -->
     <path class="inku-mouth-closed" d="M93 141 Q96.5 146 100 141 Q103.5 146 107 141" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/>
     <ellipse class="inku-mouth-open" cx="100" cy="144" rx="6" ry="6" fill="#111"/>
+  </g>
   </g>
 </svg>`;
 
