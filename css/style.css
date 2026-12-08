@@ -1054,6 +1054,23 @@ body.tight-corners .mascot-dock { bottom: 56px; }
 .guitar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 6px; }
 .note-sfx { font-family: var(--f-sfx); font-weight: 700; font-synthesis: none; font-size: 2.4rem; line-height: 1; color: var(--accent); -webkit-text-stroke: 1.5px var(--ink); margin-left: auto; min-width: 70px; }
 .note-sfx.pop { animation: doki 0.3s ease-out; }
+/* guitar covers (Ch.3): old IG story videos as phone-shaped cards */
+.covers-title { margin-top: 22px; }
+.covers { list-style: none; padding: 0; margin: 12px 0 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 18px; }
+.cover-card { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.cover-frame { position: relative; border: 4px solid var(--ink); border-radius: 18px; overflow: hidden; background: var(--ink); box-shadow: 5px 5px 0 var(--accent); }
+.cover-frame video { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: var(--ink); }
+.cover-tag { display: inline-block; vertical-align: 2px; padding: 0 6px; font-size: 0.8rem; background: var(--accent); color: var(--white); border: 2px solid var(--ink); font-family: var(--f-sfx); font-weight: 700; font-synthesis: none; letter-spacing: 0.08em; pointer-events: none; }
+.cover-cap { display: grid; gap: 2px; min-width: 0; }
+.cover-cap time { font-size: 0.7rem; color: var(--muted); }
+.cover-cap b { font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
+.cover-jp { font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+.cover-orig { font-size: 0.7rem; color: var(--muted); }
+.cover-hint { justify-self: start; padding: 1px 8px; font-size: 0.78rem; font-weight: 700; background: #ffe0ea; border: 2px solid var(--ink); }
+@media (max-width: 560px) {
+  .covers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+}
+
 .clips .clip { display: grid; gap: 6px; }
 .clips .clip::before { content: none; }
 .clips audio, .clips video { width: 100%; border: 3px solid var(--ink); background: var(--ink); }

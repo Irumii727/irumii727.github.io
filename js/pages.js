@@ -5,6 +5,7 @@ import { SITE } from "./config.js";
 import { $, $$, esc, markdown } from "./util.js";
 import { guitarNote } from "./beat.js";
 import { mountDeck } from "./tapedeck.js";
+import { state as playerState, pause as pausePlayer, resume as resumePlayer } from "./player.js";
 import { say } from "./mascot.js";
 import { unlock } from "./achievements.js";
 import { loadAniList } from "./anilist.js";
@@ -108,6 +109,42 @@ function clip(c) {
   return `<li>${esc(c.title)}</li>`;
 }
 
+// guitar covers: story-shaped video cards (newest first)
+const coverDate = (d) => (d ? new Date(d + "T00:00:00").toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "");
+function coverCard(c) {
+  const mystery = c.hint && !c.answer;
+  const name = mystery ? c.title : c.answer || c.title;
+  return `
+    <li class="cover-card">
+      <div class="cover-frame">
+        <video controls playsinline preload="none" src="${esc(c.video)}"${c.poster ? ` poster="${esc(c.poster)}"` : ""}
+          aria-label="Guitar cover: ${esc(name)}"></video>
+      </div>
+      <div class="cover-cap">
+        ${c.date ? `<time class="mono" datetime="${esc(c.date)}">${coverDate(c.date)}</time>` : ""}
+        <b>${esc(name)}${c.tag ? ` <span class="cover-tag">${esc(c.tag)}</span>` : ""}</b>
+        ${c.jp && !mystery ? `<span class="cover-jp" lang="ja">${esc(c.jp)}</span>` : ""}
+        ${mystery ? `<span class="cover-hint">Hint: ${esc(c.hint)}</span>`
+          : c.original ? `<span class="mono cover-orig">orig. ${esc(c.original)}${c.from ? ` · ${esc(c.from)}` : ""}</span>` : ""}
+      </div>
+    </li>`;
+}
+
+/** Only one thing plays at a time: a cover pauses the site music, which comes back when the cover ends. */
+function wireCovers(root) {
+  const vids = [...root.querySelectorAll(".cover-card video")];
+  let resumeAfter = false;
+  vids.forEach((v) => {
+    v.addEventListener("play", () => {
+      vids.forEach((o) => { if (o !== v && !o.paused) o.pause(); });
+      if (playerState().playing) { resumeAfter = true; pausePlayer(); }
+    });
+    v.addEventListener("ended", () => {
+      if (resumeAfter && vids.every((o) => o.paused)) { resumeAfter = false; resumePlayer(); }
+    });
+  });
+}
+
 const STRINGS = [
   { name: "e", freq: 329.63 },
   { name: "B", freq: 246.94 },
@@ -122,6 +159,8 @@ const FRETS = 12;
 let notesPlayed = 0;
 
 export function renderMusic() {
+  const covers = SITE.guitar.clips.filter((c) => c.video).reverse();
+  const otherClips = SITE.guitar.clips.filter((c) => !c.video);
   $("#music").innerHTML = `
     <div id="music-deck"></div>
     <div class="guitar panel pad">
@@ -134,11 +173,15 @@ export function renderMusic() {
         <button class="btn" data-chord="D">Strum D</button>
         <span class="note-sfx" id="note-sfx"></span>
       </div>
+      ${covers.length ? `
+      <h4 class="sfx-title small covers-title">MY COVERS <span class="muted small">(old ones, from my IG stories)</span></h4>
+      <ol class="covers">${covers.map(coverCard).join("")}</ol>` : ""}
       <div class="two-col">
         <div><h4 class="sfx-title small">MY GEAR</h4><ul class="plain">${SITE.guitar.gear.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></div>
-        <div><h4 class="sfx-title small">MY CLIPS</h4><ul class="plain clips">${SITE.guitar.clips.map(clip).join("")}</ul></div>
+        ${otherClips.length ? `<div><h4 class="sfx-title small">MY CLIPS</h4><ul class="plain clips">${otherClips.map(clip).join("")}</ul></div>` : ""}
       </div>
     </div>`;
+  wireCovers($("#music"));
 
   // the cassette: the site-wide player (js/player.js), drawn by js/tapedeck.js
   mountDeck($("#music-deck"));
@@ -464,6 +507,11 @@ export async function renderCredits() {
     sub: t.rights || `by ${t.artist}. © ${t.artist === me ? me : `${t.artist} and their label`}.`,
   })));
 
+  const covers = creditList(SITE.guitar.clips.filter((c) => c.video && (c.original || c.answer)).map((c) => ({
+    main: c.answer || c.title,
+    sub: `guitar cover played by me. Original song by ${c.original || "its composer"}${c.from ? ` (${c.from})` : ""}, © its artist and label.`,
+  })));
+
   const games = creditList([...SITE.games, ...(SITE.honorary || [])].map((g) => ({
     main: g.title,
     sub: `© ${g.by || "its developer and publisher"}.${g.image ? " Screenshot taken by me while playing." : ""}`,
@@ -518,7 +566,8 @@ export async function renderCredits() {
         Cover art © its respective studios, publishers and artists.</p>
         <div id="credits-anilist"><p class="muted small">loading titles…</p></div>
       </section>
-      <section class="panel pad"><h4 class="sfx-title small">MUSIC</h4>${music}</section>
+      <section class="panel pad"><h4 class="sfx-title small">MUSIC</h4>${music}
+        ${SITE.guitar.clips.some((c) => c.video) ? `<h4 class="sfx-title small">GUITAR COVERS</h4>${covers}` : ""}</section>
       <section class="panel pad"><h4 class="sfx-title small">GAMES</h4>${games}</section>
       <section class="panel pad"><h4 class="sfx-title small">WORKSHOP</h4>${work}</section>
       ${branchPhotos.length ? `<section class="panel pad"><h4 class="sfx-title small">MAIMAI CORNER PHOTOS</h4>

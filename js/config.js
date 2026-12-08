@@ -88,8 +88,18 @@ export const SITE = {
   ],
   guitar: {
     // clips: use ONE of  audio: "assets/guitar/riff.mp3"  |  video: "assets/guitar/riff.mp4"  |  url: "https://youtu.be/..."
+    //   Videos show as story cards under the fretboard (newest first). Optional: poster (a .jpg), date,
+    //   original + from (the song's artist / the anime or game it's from, also used on the Credits page),
+    //   hint: a clue instead of the song name (a "guess the song" clip). Add answer: "..." to reveal it.
     gear: ["Guitar: (placeholder)", "Amp / interface: (placeholder)", "Favourite pick: (placeholder)"],
-    clips: [{ title: "My first riff (placeholder)", url: "" }],
+    clips: [
+      { title: "Watashi no Koi wa Hotchkiss", jp: "私の恋はホッチキス", tag: "SOLO", original: "Houkago Tea Time", from: "K-ON!",
+        date: "2023-08-24", video: "assets/guitar/2023-08-24-hotchkiss.mp4", poster: "assets/guitar/2023-08-24-hotchkiss.jpg" },
+      { title: "Centimeter", jp: "センチメートル", original: "the peggies", from: "Rent-A-Girlfriend",
+        date: "2024-11-14", video: "assets/guitar/2024-11-14-centimeter.mp4", poster: "assets/guitar/2024-11-14-centimeter.jpg" },
+      { title: "Guess the BGM?", hint: "Childhood game / nasa GBA nilalaro", answer: "",
+        date: "2024-12-14", video: "assets/guitar/2024-12-14-guess-the-bgm.mp4", poster: "assets/guitar/2024-12-14-guess-the-bgm.jpg" },
+    ],
   },
 
   // ---------- Ch.4 Game Room ----------
