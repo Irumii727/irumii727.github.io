@@ -162,6 +162,8 @@ export function say(text, ms, { hold = false, ambient = false } = {}) {
   if (ambient && Date.now() < holdUntil) return;
   bubble.textContent = text;
   bubble.classList.add("show");
+  const dock = document.getElementById("mascot-dock");
+  dock?.classList.add("awake"); // on phones Inku peeks from the edge; he hops out while talking
   const dur = ms ?? Math.min(9000, 2200 + text.length * 55);
   holdUntil = hold ? Date.now() + dur : 0;
   clearTimeout(bubbleTimer);
@@ -169,7 +171,7 @@ export function say(text, ms, { hold = false, ambient = false } = {}) {
   let open = false;
   talkTimer = setInterval(() => all("talk", (open = !open)), 120);
   setTimeout(() => { clearInterval(talkTimer); all("talk", false); }, Math.min(dur, 300 + text.length * 40));
-  bubbleTimer = setTimeout(() => bubble.classList.remove("show"), dur);
+  bubbleTimer = setTimeout(() => { bubble.classList.remove("show"); dock?.classList.remove("awake"); }, dur);
 }
 
 export const POKES = [

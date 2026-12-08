@@ -205,6 +205,7 @@ function settle(id, state) {
   turning = false;
   measureSheet(); // the scrollbar can come and go between chapters
   $$("#chapnav a").forEach((a) => a.classList.toggle("active", a.dataset.id === id));
+  showActiveChapter();
   updateEdges();
   if (id.startsWith("ch")) {
     visited.add(id);
@@ -252,6 +253,26 @@ function measureSheet() {
   document.body.classList.toggle("tight-corners", vw - r.right < 110);
 }
 window.addEventListener("resize", measureSheet);
+
+// On phones the chapter row scrolls sideways: keep the open chapter in view,
+// and fade the right edge while there are more chapters to swipe to.
+function navFade() {
+  const nav = $("#chapnav");
+  nav.classList.toggle("more-right", nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2);
+}
+function showActiveChapter() {
+  const nav = $("#chapnav");
+  const a = nav.querySelector("a.active");
+  if (a && nav.scrollWidth > nav.clientWidth) {
+    const left = a.offsetLeft - nav.offsetLeft;
+    if (left < nav.scrollLeft || left + a.offsetWidth > nav.scrollLeft + nav.clientWidth) {
+      nav.scrollTo({ left: left - (nav.clientWidth - a.offsetWidth) / 2, behavior: "smooth" });
+    }
+  }
+  navFade();
+}
+$("#chapnav").addEventListener("scroll", navFade, { passive: true });
+window.addEventListener("resize", navFade);
 
 function updateEdges() {
   $("#edge-prev").classList.toggle("disabled", !neighbour(-1));
