@@ -146,6 +146,108 @@ body.beat-strong .speedlines { animation: lines-strong 0.3s ease-out; }
 /* =====================================================================
    TITLE SCREEN
    ===================================================================== */
+/* ---------- keycaps on the cover: shows what you type ---------- */
+.key-trail {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  z-index: 3;
+  display: flex;
+  gap: 5px;
+  translate: -50% 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+.key-trail.fade { opacity: 0; }
+.keycap {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 32px;
+  padding: 0 4px 3px;
+  font-family: var(--f-title);
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-bottom-width: 5px;
+  border-radius: 7px;
+  box-shadow: 2px 2px 0 rgba(17, 17, 17, 0.25);
+  animation: key-pop 0.28s cubic-bezier(0.3, 1.8, 0.5, 1);
+  transition: background 0.15s, color 0.15s, opacity 0.2s, translate 0.15s;
+}
+@keyframes key-pop { from { scale: 0.2; translate: 0 18px; } 60% { translate: 0 -6px; } }
+/* on the way to the code: red and pressed down a little */
+.keycap.lit { background: var(--accent); color: var(--white); translate: 0 1px; }
+/* not part of the code (anymore) */
+.keycap.dead { opacity: 0.4; }
+.keycap.miss { animation: key-pop 0.28s cubic-bezier(0.3, 1.8, 0.5, 1), key-miss 0.3s 0.28s; }
+@keyframes key-miss { 25% { rotate: -12deg; } 75% { rotate: 12deg; } }
+/* full code: the keys go rainbow and jump in a wave */
+.key-trail.win .keycap {
+  color: var(--white);
+  -webkit-text-stroke: 1px var(--ink);
+  background: linear-gradient(100deg, #ff2a4f, #ff8a1f, #ffd31f, #3ddc6b, #1fc8ff, #6b5bff, #d34bff, #ff2a4f);
+  background-size: 300% 100%;
+  animation: rainbow 0.8s linear infinite, key-wave 0.5s ease-in-out infinite;
+}
+.key-trail.win .keycap:nth-child(2n) { animation-delay: 0s, 0.08s; }
+.key-trail.win .keycap:nth-child(3n) { animation-delay: 0s, 0.16s; }
+@keyframes key-wave { 50% { translate: 0 -10px; } }
+
+/* ---------- secret page (cover code: up up down down left left right right B A) ---------- */
+.secret-page {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background:
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(17, 17, 17, 0.12) 0deg 2deg, transparent 2deg 9deg),
+    var(--paper);
+}
+.secret-sheet {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  max-width: 640px;
+  padding: 34px 30px 26px;
+  text-align: center;
+  background: var(--white);
+  border: 5px solid var(--ink);
+  box-shadow: 12px 12px 0 var(--ink);
+  animation: secret-slam 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes secret-slam { from { transform: scale(0.4) rotate(-8deg); opacity: 0; } }
+.secret-tag { font-family: var(--f-mono); font-size: 0.85rem; background: var(--accent); color: var(--white); padding: 2px 10px; }
+.secret-lead { margin: 0; font-weight: 700; }
+.secret-btn {
+  display: block;
+  font-family: var(--f-sfx);
+  font-size: clamp(1.5rem, 4.5vw, 2.4rem);
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  color: var(--white);
+  -webkit-text-stroke: 2px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 3px 3px 0 var(--ink);
+  background: linear-gradient(100deg, #ff2a4f, #ff8a1f, #ffd31f, #3ddc6b, #1fc8ff, #6b5bff, #d34bff, #ff2a4f);
+  background-size: 300% 100%;
+  border: 5px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+  padding: 16px 22px 12px;
+  animation: rainbow 2s linear infinite, secret-wobble 1.2s ease-in-out infinite;
+  transition: translate 0.12s, box-shadow 0.12s;
+}
+@keyframes secret-wobble { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
+.secret-btn:hover { translate: -3px -3px; box-shadow: 11px 11px 0 var(--ink); animation-duration: 0.7s, 0.5s; }
+.secret-btn:active { translate: 5px 5px; box-shadow: 3px 3px 0 var(--ink); }
+.secret-back { border: 0; background: none; font-family: var(--f-mono); font-size: 0.85rem; color: var(--muted); text-decoration: underline; }
+.secret-back:hover { color: var(--ink); }
+
 .title-screen {
   position: fixed;
   inset: 0;
@@ -175,6 +277,8 @@ body.beat-strong .speedlines { animation: lines-strong 0.3s ease-out; }
   overflow: hidden;
 }
 .title-screen.leaving .cover { animation: cover-open 0.65s cubic-bezier(0.6, 0, 0.8, 0.4) forwards; }
+/* coming back from the logo: the cover swings shut again */
+.title-screen.returning .cover { animation: cover-open 0.55s cubic-bezier(0.2, 0.6, 0.4, 1) reverse both; }
 @keyframes cover-open {
   to { transform: rotateY(-105deg); box-shadow: 0 0 0 var(--ink); opacity: 0.4; }
 }
@@ -199,6 +303,16 @@ body.beat-strong .speedlines { animation: lines-strong 0.3s ease-out; }
   text-shadow: 6px 6px 0 var(--accent);
   transform: skew(-7deg) rotate(-3deg);
 }
+/* a little aside under the title, scribbled on in red */
+.cover-aside {
+  margin: 10px 0 0;
+  font-family: var(--f-body);
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--accent);
+  transform: rotate(-3deg);
+}
+.cover-aside::before { content: "* "; }
 .cover-sub {
   margin: 8px 0 0;
   font-family: var(--f-mono);
@@ -283,14 +397,24 @@ body.beat .sfx, body.beat-strong .sfx { animation: doki 0.25s ease-out; }
   font-family: var(--f-sfx);
   font-size: 2.3rem;
   letter-spacing: 0.08em;
-  background: var(--ink);
+  /* chromatic: a rainbow that keeps flowing, inked like the rest of the cover */
+  background: linear-gradient(100deg, #ff2a4f, #ff8a1f, #ffd31f, #3ddc6b, #1fc8ff, #6b5bff, #d34bff, #ff2a4f);
+  background-size: 300% 100%;
   color: var(--white);
-  border: 0;
-  padding: 6px 28px 4px;
-  box-shadow: 5px 5px 0 var(--accent);
-  animation: blink 1s steps(2) infinite;
+  -webkit-text-stroke: 2px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 3px 3px 0 var(--ink);
+  border: 4px solid var(--ink);
+  padding: 4px 26px 2px;
+  box-shadow: 6px 6px 0 var(--ink);
+  animation: rainbow 3s linear infinite;
+  transition: translate 0.12s, box-shadow 0.12s, scale 0.12s;
 }
-.press-start:hover { background: var(--accent); box-shadow: 5px 5px 0 var(--ink); animation: none; }
+@keyframes rainbow { to { background-position: 300% 0; } }
+/* pulses with the beat */
+body.beat-strong .press-start { scale: 1.06; }
+.press-start:hover { animation-duration: 0.9s; translate: -2px -2px; box-shadow: 8px 8px 0 var(--ink); }
+.press-start:active { translate: 4px 4px; box-shadow: 2px 2px 0 var(--ink); }
 .beat-ring {
   position: absolute;
   inset: -6px -10px;
@@ -324,7 +448,7 @@ body.beat .sfx, body.beat-strong .sfx { animation: doki 0.25s ease-out; }
 /* =====================================================================
    APP SHELL
    ===================================================================== */
-.app { position: relative; z-index: 1; }
+.app { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; }
 .topbar {
   position: sticky;
   top: 0;
@@ -379,50 +503,42 @@ body.beat .sfx, body.beat-strong .sfx { animation: doki 0.25s ease-out; }
 .tool.on { background: var(--accent); color: var(--white); }
 .tool:active { transform: translate(3px, 3px); box-shadow: none; }
 
-main { max-width: 1180px; margin: 0 auto; padding: 26px 20px 140px; }
+/* Each chapter is printed on a sheet of paper lying on the speed-line "desk".
+   js/main.js measures the sheet into --sheet-l / --sheet-r (px from the window's
+   left/right edge) and --grab (its inner margin), so the page edges and
+   corners always sit on the real sheet, whatever the screen size. */
+:root { --sheet-l: 0px; --sheet-r: 0px; --grab: 34px; }
+main {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 26px 34px 24px;
+  background: var(--paper);
+  border-left: 3px solid var(--ink);
+  border-right: 3px solid var(--ink);
+  box-shadow: 10px 0 0 rgba(17, 17, 17, 0.1), -10px 0 0 rgba(17, 17, 17, 0.1);
+}
+
 /* ---------- page turning (see js/pageturn.js) ---------- */
-/* the page being turned: a sheet of paper bending over its spine */
+/* the page being turned; pageturn.js clips it to the part still lying flat */
 .leaf {
   z-index: 26;
   margin: 0;
   background: var(--paper);
-  box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.12), 0 12px 40px rgba(17, 17, 17, calc(0.1 + var(--lift, 0) * 0.25));
   pointer-events: none;
   overflow: hidden;
-  will-change: transform;
 }
-.leaf-shade, .leaf-back { position: absolute; inset: 0; pointer-events: none; }
-/* darker + a paper sheen toward the edge that's lifting */
-.leaf-fwd .leaf-shade {
-  background:
-    linear-gradient(to right, transparent 35%, rgba(17, 17, 17, calc(var(--lift, 0) * 0.3)) 100%),
-    linear-gradient(to right, transparent 0 calc(100% - 150px), rgba(255, 255, 255, calc(var(--lift, 0) * 0.7)) calc(100% - 70px), transparent);
-}
-.leaf-bwd .leaf-shade {
-  background:
-    linear-gradient(to left, transparent 35%, rgba(17, 17, 17, calc(var(--lift, 0) * 0.3)) 100%),
-    linear-gradient(to left, transparent 0 calc(100% - 150px), rgba(255, 255, 255, calc(var(--lift, 0) * 0.7)) calc(100% - 70px), transparent);
-}
-/* the back of the sheet once it's past halfway */
-.leaf-back {
-  display: none;
-  background: linear-gradient(to right, rgba(17, 17, 17, 0.12), transparent 30%, transparent 70%, rgba(17, 17, 17, 0.12)), var(--tone) var(--paper);
-  background-size: auto, 7px 7px;
-}
-.leaf.showing-back .leaf-back { display: block; }
-.leaf.showing-back > :not(.leaf-back) { visibility: hidden; }
-/* shadow the lifted sheet casts on the page underneath */
-.turn-shadow { position: fixed; z-index: 25; pointer-events: none; }
-.turn-shadow.fwd { background: linear-gradient(to right, transparent var(--edge), rgba(17, 17, 17, var(--s)) var(--edge), transparent calc(var(--edge) + 170px)); }
-.turn-shadow.bwd { background: linear-gradient(to left, transparent var(--edge), rgba(17, 17, 17, var(--s)) var(--edge), transparent calc(var(--edge) + 170px)); }
+/* the folded-over back of the sheet + its shadows, drawn above everything but the top bar */
+.fold-layer { position: fixed; inset: 0; z-index: 27; pointer-events: none; overflow: visible; }
 
-/* the page edges you can click or grab */
+/* The grab zones: everything outside the sheet plus its inner margin, top to bottom. */
 .page-edge {
   position: fixed;
   top: 0;
   bottom: 0;
   z-index: 22;
-  width: clamp(38px, calc((100vw - 1180px) / 2), 120px);
   border: 0;
   padding: 0;
   background: transparent;
@@ -430,27 +546,30 @@ main { max-width: 1180px; margin: 0 auto; padding: 26px 20px 140px; }
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
 }
-.page-edge.prev { left: 0; }
-.page-edge.next { right: 0; }
+.page-edge.prev { left: 0; width: calc(var(--sheet-l) + var(--grab)); }
+.page-edge.next { right: 0; width: calc(var(--sheet-r) + var(--grab)); }
+/* soft shade over the page margin on hover, so you can see what you're about to grab */
 .page-edge::before {
   content: "";
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--grab) + 3px);
   opacity: 0;
   transition: opacity 0.2s;
 }
-.page-edge.prev::before { background: linear-gradient(to right, rgba(17, 17, 17, 0.1), transparent); }
-.page-edge.next::before { background: linear-gradient(to left, rgba(17, 17, 17, 0.1), transparent); }
+.page-edge.prev::before { right: 0; background: linear-gradient(to right, rgba(17, 17, 17, 0.12), transparent); }
+.page-edge.next::before { left: 0; background: linear-gradient(to left, rgba(17, 17, 17, 0.12), transparent); }
 .page-edge:hover::before { opacity: 1; }
+/* the arrow sits on the sheet's edge like a tab */
 .edge-arrow {
   position: absolute;
   top: 50%;
-  left: 50%;
-  translate: -50% -50%;
   width: 40px;
   height: 40px;
   display: grid;
   place-items: center;
+  translate: 0 -50%;
   font-size: 0.95rem;
   background: var(--ink);
   color: var(--white);
@@ -458,24 +577,55 @@ main { max-width: 1180px; margin: 0 auto; padding: 26px 20px 140px; }
   box-shadow: 3px 3px 0 var(--accent);
   transition: scale 0.15s, translate 0.15s;
 }
-.page-edge.next:hover .edge-arrow { translate: calc(-50% + 4px) -50%; scale: 1.1; }
-.page-edge.prev:hover .edge-arrow { translate: calc(-50% - 4px) -50%; scale: 1.1; }
-/* little dog-eared corner that hints you can peel the page */
-.edge-corner {
+/* centred on the sheet's edge, but never pushed off-screen */
+.page-edge.prev .edge-arrow { right: min(calc(var(--grab) - 20px), calc(var(--grab) + var(--sheet-l) - 46px)); }
+.page-edge.next .edge-arrow { left: min(calc(var(--grab) - 20px), calc(var(--grab) + var(--sheet-r) - 46px)); }
+.page-edge.next:hover .edge-arrow { translate: 4px -50%; scale: 1.1; }
+.page-edge.prev:hover .edge-arrow { translate: -4px -50%; scale: 1.1; }
+/* the sheet's bottom corner, curling up a little so you want to grab it */
+.sheet-corner {
+  z-index: 3;
+  cursor: grab;
+  touch-action: none;
   position: absolute;
-  bottom: 170px; /* clear of Inku in the corner */
-  width: 34px;
-  height: 34px;
-  transition: width 0.2s, height 0.2s;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  transition: width 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), height 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+  filter: drop-shadow(0 0 5px rgba(17, 17, 17, 0.3));
 }
-.page-edge.next .edge-corner { right: 6px; background: linear-gradient(315deg, transparent 50%, var(--white) 50%); border-left: 2px solid var(--ink); border-top: 2px solid var(--ink); box-shadow: -3px -3px 6px rgba(17, 17, 17, 0.15); }
-.page-edge.prev .edge-corner { left: 6px; background: linear-gradient(45deg, transparent 50%, var(--white) 50%); border-right: 2px solid var(--ink); border-top: 2px solid var(--ink); box-shadow: 3px -3px 6px rgba(17, 17, 17, 0.15); }
-.page-edge:hover .edge-corner { width: 46px; height: 46px; }
+.sheet-corner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: solid var(--ink);
+}
+.sheet-corner.next { right: 0; }
+.sheet-corner.prev { left: 0; }
+/* the folded-up flap (back of the paper) and the shaded spot it lifted off */
+.sheet-corner.next { background: linear-gradient(315deg, rgba(17, 17, 17, 0.3), rgba(17, 17, 17, 0.06) 50%, transparent 50%); }
+.page-edge.next .sheet-corner::before {
+  border-width: 2px 0 0 2px;
+  background: linear-gradient(135deg, #e3ddcf, #fbf8f1 75%);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.sheet-corner.prev { background: linear-gradient(45deg, rgba(17, 17, 17, 0.3), rgba(17, 17, 17, 0.06) 50%, transparent 50%); }
+.page-edge.prev .sheet-corner::before {
+  border-width: 2px 2px 0 0;
+  background: linear-gradient(225deg, #e3ddcf, #fbf8f1 75%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.sheet-corner:hover { width: 68px; height: 68px; }
 .page-edge.disabled { cursor: not-allowed; }
-.page-edge.disabled .edge-arrow, .page-edge.disabled .edge-corner { opacity: 0.2; }
+.page-edge.disabled .edge-arrow { opacity: 0.2; }
+.sheet-corner.disabled { opacity: 0.2; cursor: not-allowed; }
+.page-edge.disabled:hover::before { opacity: 0; }
 .page-edge.nope .edge-arrow { animation: nope 0.35s; }
-@keyframes nope { 25% { translate: calc(-50% - 6px) -50%; } 75% { translate: calc(-50% + 6px) -50%; } }
+@keyframes nope { 25% { translate: -6px -50%; } 75% { translate: 6px -50%; } }
 body.dragging-page, body.dragging-page * { cursor: grabbing !important; user-select: none; }
+body.page-turning .page-edge::before, body.page-turning .sheet-corner { opacity: 0; }
+/* on narrow screens Inku steps up so the bottom-right corner stays free */
+body.tight-corners .mascot-dock { bottom: 56px; }
 
 .chapter-head {
   position: relative;
@@ -505,15 +655,25 @@ body.dragging-page, body.dragging-page * { cursor: grabbing !important; user-sel
   padding: 1px 10px;
 }
 .chapter-head h2 {
-  margin: 4px 0 0;
+  margin: 4px 0 8px;
   font-family: var(--f-title);
   font-weight: 400;
   font-size: clamp(2rem, 6vw, 3.8rem);
-  line-height: 1.05;
+  line-height: 1.25; /* room for descenders (the g in "High Scores") above the BPM line */
   transform: skew(-5deg);
   transform-origin: left;
 }
 .chapter-meta { font-size: 0.85rem; color: var(--muted); }
+.stars { display: inline-flex; gap: 2px; vertical-align: -0.12em; }
+.stars i {
+  width: 1em;
+  height: 1em;
+  background: var(--ink);
+  opacity: 0.18;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.stars i.on { background: var(--accent); opacity: 1; }
+.stars b { color: var(--accent); font-weight: 900; margin-left: 2px; line-height: 1; }
 
 /* ---------- contents ---------- */
 .toc { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
@@ -783,9 +943,12 @@ body.dragging-page, body.dragging-page * { cursor: grabbing !important; user-sel
   background: var(--accent);
   color: var(--white);
   border: 4px solid var(--ink);
-  padding: 2px 8px;
+  padding: 0 8px 2px;
+  line-height: 1.1;
   transform: rotate(8deg);
 }
+/* small caption so it's clear what the badge is ("MY RANK", or set rankLabel in config.js) */
+.game-rank small { display: block; font-family: var(--f-mono); font-size: 0.55rem; font-weight: 500; letter-spacing: 0.08em; padding-top: 3px; }
 .work-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
 .work-card { border: 0; padding: 0; background: none; height: 240px; perspective: 1000px; text-align: left; }
 .work-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); transform-style: preserve-3d; }
@@ -876,7 +1039,9 @@ body.dragging-page, body.dragging-page * { cursor: grabbing !important; user-sel
 .credits-note p { margin: 0 0 8px; }
 .credits-note p:last-child { margin: 0; }
 .credits-note a, .credits-grid a { color: var(--accent); font-weight: 700; }
-.credits-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; align-items: start; }
+/* masonry-style: panels stack into balanced columns, so short ones don't leave holes */
+.credits-grid { columns: 3 300px; column-gap: 24px; }
+.credits-grid > section { break-inside: avoid; margin-bottom: 24px; }
 .credits-grid > section > p { margin: 0 0 10px; }
 .credit-list { list-style: none; padding: 0; margin: 0; }
 .credit-list li { display: grid; gap: 1px; padding: 7px 0; border-bottom: 2px dashed rgba(17, 17, 17, 0.18); }
@@ -886,7 +1051,7 @@ body.dragging-page, body.dragging-page * { cursor: grabbing !important; user-sel
 .chapnav a.nav-credits { margin-left: 6px; border-style: dashed; }
 .footer a { color: var(--accent); }
 
-.footer { position: relative; z-index: 1; text-align: center; font-size: 0.8rem; padding: 0 0 40px; color: var(--muted); }
+.footer { position: relative; z-index: 1; text-align: center; font-size: 0.8rem; margin-top: 116px; padding: 14px 70px 0; border-top: 2px dashed rgba(17, 17, 17, 0.18); color: var(--muted); }
 
 /* =====================================================================
    MASCOT
@@ -911,6 +1076,31 @@ body.dragging-page, body.dragging-page * { cursor: grabbing !important; user-sel
 @keyframes float {
   0%, 100% { transform: translateY(0) rotate(-2deg); }
   50% { transform: translateY(-10px) rotate(2deg); }
+}
+/* on the cover Inku really dances: hops every beat, big head tilts, waving arms */
+.cover-mascot.bob { animation: cover-hop calc(var(--spb) * 0.8) cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes cover-hop { 30% { transform: translateY(-14px) scale(1.04, 0.97); } 55% { transform: translateY(0) scale(0.97, 1.03); } }
+.cover-mascot.tilt-l .inku-head { rotate: -12deg; }
+.cover-mascot.tilt-r .inku-head { rotate: 12deg; }
+.cover-mascot .inku-arm-l, .cover-mascot .inku-arm-r { transition: rotate 0.18s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.cover-mascot.tilt-l .inku-arm-l { rotate: 40deg; }
+.cover-mascot.tilt-r .inku-arm-r { rotate: -40deg; }
+.cover-note {
+  position: absolute;
+  top: 34%;
+  left: calc(50% + var(--side) * 70px);
+  z-index: 2;
+  font-family: var(--f-title);
+  font-size: 2rem;
+  color: var(--accent);
+  -webkit-text-stroke: 1.5px var(--ink);
+  pointer-events: none;
+  animation: note-up 1.5s ease-out forwards;
+}
+@keyframes note-up {
+  0% { opacity: 0; transform: translate(0, 10px) scale(0.4) rotate(0deg); }
+  15% { opacity: 1; transform: translate(calc(var(--side) * 10px), -10px) scale(1.15) rotate(calc(var(--side) * 10deg)); }
+  100% { opacity: 0; transform: translate(calc(var(--side) * var(--drift)), -110px) scale(0.9) rotate(calc(var(--side) * 25deg)); }
 }
 .mascot.jump { animation: jump 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
 @keyframes jump {
@@ -1008,7 +1198,10 @@ body.dragging-page, body.dragging-page * { cursor: grabbing !important; user-sel
 .ach-list { list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 8px; }
 .ach-list li { display: grid; border: 3px solid var(--ink); padding: 6px 12px; background: var(--white); }
 .ach-list li.got { box-shadow: 4px 4px 0 var(--accent); }
-.ach-list li.locked { opacity: 0.55; background: var(--tone) var(--paper); background-size: 5px 5px; }
+/* locked: plain paper with a dashed outline (no dots behind the text, no fading) so it stays readable */
+.ach-list li.locked { background: var(--paper); border-style: dashed; border-color: var(--muted); color: var(--muted); }
+.ach-list li.locked b { color: #4a4640; }
+.ach-list li.locked span { color: var(--muted); font-style: italic; }
 .ach-list li span { font-size: 0.85rem; color: var(--muted); }
 
 .toasts { position: fixed; top: 74px; right: 16px; z-index: 70; display: grid; gap: 10px; }
@@ -1053,7 +1246,8 @@ body.flash::after {
   .tools { margin-left: auto; }
 }
 @media (max-width: 560px) {
-  main { padding: 20px 14px 140px; }
+  main { padding: 20px 16px 24px; border-width: 0; box-shadow: none; }
+  :root { --grab: 16px; }
   .profile-card { flex-direction: column; }
   .stat { grid-template-columns: 110px 1fr 44px; }
   .two-col { grid-template-columns: 1fr; }
@@ -1063,9 +1257,11 @@ body.flash::after {
   .toc a { grid-template-columns: 46px 1fr; }
   .toc-dots, .toc-meta { display: none; }
   .dock-mascot { width: 84px; }
-  .page-edge { width: 26px; }
   .edge-arrow { width: 30px; height: 30px; font-size: 0.75rem; box-shadow: 2px 2px 0 var(--accent); }
-  .edge-corner { display: none; }
+  .page-edge.prev .edge-arrow { right: auto; left: 3px; }
+  .page-edge.next .edge-arrow { left: auto; right: 3px; }
+  .page-edge.prev, .page-edge.next { width: 28px; } /* thumb-sized */
+  .sheet-corner { width: 34px; height: 34px; }
   .bubble { bottom: 88px; right: 50px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -21,7 +21,7 @@ export const SITE = {
   // Your own profile picture. Leave as "" to use your AniList avatar.
   // Example: avatar: "assets/profile/avatar.png",
   avatar: "",
-  playerClass: "Bard · Otaku · Builder",
+  playerClass: "Computer Engineering / 20 yrs old · Otaku · Builder",
   bio:
     "Hey, I'm Irumii! I binge anime, read way too much manga, play guitar, game a lot, " +
     "and build stuff in game engines and 3D tools. This site is my vibe-coding playground: " +
@@ -34,7 +34,7 @@ export const SITE = {
     { label: "Video Editing", level: 6 },
     { label: "Vibe-coding", level: 7 },
   ],
-  likes: ["Anime binges", "Manga marathons", "Guitar riffs", "Rhythm games", "Game dev", "3D art", "Video edits"],
+  likes: ["Anime binges", "Manga marathons", "Guitar riffs", "Rhythm games", "Game dev", "3D art", "Video edits", "Indie Bands and JROCK", "Weird Music Taste"],
   socials: [
     { label: "GitHub", url: "https://github.com/Irumii727" },
     { label: "AniList", url: "https://anilist.co/user/IrumiiCh/" },
@@ -60,10 +60,12 @@ export const SITE = {
   // ---------- Ch.4 Game Room ----------
   // image is optional, e.g. "assets/games/my-game.jpg" (a wide 16:9 screenshot looks best)
   // by: the developer/publisher, used on the Credits page, e.g. by: "HoYoverse"
+  // rank: shown on the red badge ("—" hides it). rankLabel: the small caption above it (default "MY RANK"),
+  //   e.g. rank: "Gold", rankLabel: "VALORANT"  or  rank: "S", rankLabel: "BEST GRADE"
   games: [
     { title: "Main game (placeholder)", genre: "Rhythm", rank: "S", status: "Playing" },
     { title: "Comfort game (placeholder)", genre: "RPG", rank: "—", status: "Replaying" },
-    { title: "Competitive game (placeholder)", genre: "Shooter", rank: "Gold", status: "Grinding" },
+    { title: "Competitive game (placeholder)", genre: "Shooter", rank: "Gold", rankLabel: "RANKED", status: "Grinding" },
   ],
   setup: ["PC / console: (placeholder)", "Controller / keyboard: (placeholder)", "Headset: (placeholder)"],
 

@@ -1,5 +1,11 @@
 [
   {
+    "file": "2026-12-08-v0-3-paper-pages.md",
+    "version": "v0.3.0",
+    "title": "Paper pages: grab a corner and turn it",
+    "date": "2026-12-08"
+  },
+  {
     "file": "2026-12-08-v0-2-feedback-patch.md",
     "version": "v0.2.0",
     "title": "Feedback patch: cleaner pages, a dancing Inku",

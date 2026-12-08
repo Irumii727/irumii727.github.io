@@ -10,7 +10,7 @@ import { renderAniList } from "./anilist.js";
 import { renderGitHub } from "./github.js";
 import { CHAPTERS, chapterHead, renderTOC, renderProfile, renderMusic, renderGames, renderWorkshop, renderDevlog, renderOmake, renderCredits } from "./pages.js";
 import { initTerminal, toggle as toggleTerminal } from "./terminal.js";
-import { liftPage, setProgress, progressFromX, animateTo, releasePage } from "./pageturn.js";
+import { liftPage, grabAt, setPoint, turnPage, settlePage, releasePage } from "./pageturn.js";
 
 document.documentElement.style.setProperty("--spb", `${secondsPerBeat}s`);
 
@@ -25,6 +25,7 @@ onBeat((n) => {
   void document.body.offsetWidth;
   document.body.classList.add(n % 4 === 0 ? "beat-strong" : "beat");
   bob(n);
+  if (!$("#title").hidden && n % 2 === 0) coverNote(n);
   const ring = $("#beat-ring");
   if (ring && !$("#title").hidden) {
     ring.classList.remove("go");
@@ -32,6 +33,17 @@ onBeat((n) => {
     ring.classList.add("go");
   }
 });
+
+/** A music note pops out of Inku's headphones on the cover. */
+function coverNote(n) {
+  const note = document.createElement("span");
+  note.className = "cover-note";
+  note.textContent = n % 4 === 0 ? "♫" : "♪";
+  note.style.setProperty("--side", n % 8 === 0 ? -1 : 1);
+  note.style.setProperty("--drift", `${(Math.random() * 40 + 30).toFixed(0)}px`);
+  $(".cover-art").append(note);
+  setTimeout(() => note.remove(), 1600);
+}
 
 // ---------------- title screen rhythm game ----------------
 let combo = 0;
@@ -73,9 +85,35 @@ function start() {
     $("#app").hidden = false;
     $("#mascot-dock").hidden = false;
     route(true);
-    setTimeout(() => say(`Welcome to Irumii's place! I'm Inku. Grab the page edge (or press ← →) to flip pages, and ~ opens the terminal.`), 700);
+    if (!welcomed) {
+      welcomed = true;
+      setTimeout(() => say(`Welcome to Irumii's place! I'm Inku. Grab the page edge (or press ← →) to flip pages, and ~ opens the terminal.`), 700);
+    }
   }, 650);
 }
+let welcomed = false;
+
+/** Clicking the IRUMII logo closes the book: back to the cover and PRESS START. */
+function backToCover() {
+  if (!started || turning) return;
+  started = false;
+  combo = 0;
+  $("#combo").textContent = "";
+  $("#judge").className = "judge";
+  if ($("#terminal").classList.contains("open")) toggleTerminal();
+  $("#bubble")?.classList.remove("show");
+  $("#app").hidden = true;
+  $("#mascot-dock").hidden = true;
+  const title = $("#title");
+  title.classList.remove("leaving");
+  title.hidden = false;
+  title.classList.add("returning");
+  setTimeout(() => title.classList.remove("returning"), 600);
+  sfx.page();
+  window.scrollTo(0, 0);
+  $("#press-start").focus({ preventScroll: true });
+}
+$(".logo").addEventListener("click", (e) => { e.preventDefault(); backToCover(); });
 
 $("#press-start").addEventListener("click", start);
 $("#title").addEventListener("pointerdown", (e) => {
@@ -149,6 +187,7 @@ function settle(id, state) {
   page.classList.add("enter");
   currentId = id;
   turning = false;
+  measureSheet(); // the scrollbar can come and go between chapters
   $$("#chapnav a").forEach((a) => a.classList.toggle("active", a.dataset.id === id));
   updateEdges();
   if (id.startsWith("ch")) {
@@ -178,15 +217,31 @@ async function route(first = false) {
   const state = liftPage($(`#${currentId}`), dir);
   prepare(id);
   sfx.page();
-  await animateTo(state, 1, 750);
+  await turnPage(state, 900);
   settle(id, state);
 }
 window.addEventListener("hashchange", () => { if (started) route(); });
 
 // ---------------- page edges: arrows + drag-to-flip ----------------
+/** Tell the CSS where the paper sheet is, so the grab zones and corners sit on its real edges. */
+function measureSheet() {
+  const main = $("#pages");
+  if (!main.offsetWidth) return;
+  const r = main.getBoundingClientRect();
+  const vw = document.documentElement.clientWidth;
+  const root = document.documentElement.style;
+  root.setProperty("--sheet-l", `${Math.max(0, r.left)}px`);
+  root.setProperty("--sheet-r", `${Math.max(0, vw - r.right)}px`);
+  root.setProperty("--grab", getComputedStyle(main).paddingLeft);
+  document.body.classList.toggle("tight-corners", vw - r.right < 110);
+}
+window.addEventListener("resize", measureSheet);
+
 function updateEdges() {
   $("#edge-prev").classList.toggle("disabled", !neighbour(-1));
   $("#edge-next").classList.toggle("disabled", !neighbour(1));
+  $(".sheet-corner.prev").classList.toggle("disabled", !neighbour(-1));
+  $(".sheet-corner.next").classList.toggle("disabled", !neighbour(1));
 }
 
 function go(step) {
@@ -203,22 +258,26 @@ function nope(edge) {
   say(edge.id === "edge-next" ? "That's the last page! Thanks for reading!" : "This is the first page!");
 }
 
-$$(".page-edge").forEach((edge) => {
-  const step = edge.id === "edge-next" ? 1 : -1;
+// grab handles: the two edge strips + the sheet's bottom corners
+$$(".page-edge, .sheet-corner").forEach((handle) => {
+  const step = handle.classList.contains("next") ? 1 : -1;
+  const edge = $(step > 0 ? "#edge-next" : "#edge-prev");
   // keyboard users (Tab to the arrow + Enter/Space)
-  edge.addEventListener("click", (e) => {
+  handle.addEventListener("click", (e) => {
     if (e.detail !== 0) return; // mouse/touch is handled by the pointer code below
     if (!go(step) && !turning) nope(edge);
   });
-  edge.addEventListener("pointerdown", (e) => {
+  handle.addEventListener("pointerdown", (e) => {
     if (turning || e.button > 0) return;
     const target = neighbour(step);
     if (!target) return nope(edge);
     e.preventDefault();
-    try { edge.setPointerCapture(e.pointerId); } catch {} // keeps the drag going outside the edge strip
-    const x0 = e.clientX;
+    try { handle.setPointerCapture(e.pointerId); } catch {} // keeps the drag going outside the edge strip
+    const down = { x: e.clientX, y: e.clientY };
+    // grabbed near the bottom = holding the page by its corner
+    const byCorner = handle.classList.contains("sheet-corner") || e.clientY > window.innerHeight - 90;
     let state = null;
-    let lastX = x0;
+    let lastX = down.x;
     let lastT = performance.now();
     let speed = 0;
 
@@ -228,31 +287,33 @@ $$(".page-edge").forEach((edge) => {
       lastX = ev.clientX;
       lastT = now;
       if (!state) {
-        if (Math.abs(ev.clientX - x0) < 6) return; // still just a click
+        if (Math.hypot(ev.clientX - down.x, ev.clientY - down.y) < 6) return; // still just a click
         turning = true;
         state = liftPage($(`#${currentId}`), step);
+        grabAt(state, byCorner ? state.B : down.y);
         prepare(target);
         document.body.classList.add("dragging-page");
       }
-      setProgress(state, progressFromX(state, ev.clientX));
+      // the held point of the page follows the pointer
+      setPoint(state, { x: state.C.x + ev.clientX - down.x, y: state.C.y + ev.clientY - down.y });
     };
 
     const up = async () => {
-      edge.removeEventListener("pointermove", move);
-      edge.removeEventListener("pointerup", up);
-      edge.removeEventListener("pointercancel", up);
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", up);
+      handle.removeEventListener("pointercancel", up);
       document.body.classList.remove("dragging-page");
       if (!state) return go(step); // a plain click on the edge / arrow
       if (performance.now() - lastT > 90) speed = 0; // held still before letting go: not a flick
-      const flick = step > 0 ? speed < -0.5 : speed > 0.5;
-      if (state.p > 0.3 || flick) {
+      const flick = step > 0 ? speed < -0.4 : speed > 0.4;
+      if (state.p > 0.2 || flick) {
         sfx.page();
-        await animateTo(state, 1, 160 + 420 * (1 - state.p));
+        await settlePage(state, 1, 220 + 480 * (1 - state.p));
         dragCommit = { id: target, state };
         location.hash = target; // route() sees dragCommit and settles the turn
       } else {
-        // let go too early: the page falls back into place
-        await animateTo(state, 0, 120 + 380 * state.p);
+        // let go too early: the page falls back flat
+        await settlePage(state, 0, 180 + 500 * state.p);
         releasePage(state);
         $(`#${target}`).hidden = true;
         window.scrollTo(0, state.scrollY);
@@ -260,9 +321,9 @@ $$(".page-edge").forEach((edge) => {
       }
     };
 
-    edge.addEventListener("pointermove", move);
-    edge.addEventListener("pointerup", up);
-    edge.addEventListener("pointercancel", up);
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", up);
+    handle.addEventListener("pointercancel", up);
   });
 });
 
@@ -290,6 +351,69 @@ $("#cover-mascot").addEventListener("pointerdown", () => say("Hi! Press START wh
 // ---------------- keyboard: rhythm, terminal, konami ----------------
 const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
 let kPos = 0;
+// a different code that only works on the cover: ↑ ↑ ↓ ↓ ← ← → → B A
+const SECRET = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowLeft", "ArrowRight", "ArrowRight", "b", "a"];
+const secretOpen = () => !$("#secret-page").hidden;
+
+// Every key pressed on the cover pops up as a keycap. Keys that are on the way to the
+// secret code light up red; a wrong key goes grey. All ten lit = the secret page opens.
+const KEYCAP = { ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→" };
+let keyBuf = [];
+let trailTimer = null;
+
+function clearTrail(now = false) {
+  const trail = $("#key-trail");
+  const wipe = () => { trail.replaceChildren(); trail.className = "key-trail"; keyBuf = []; };
+  if (now) return wipe();
+  trail.classList.add("fade");
+  setTimeout(wipe, 350);
+}
+
+function coverKey(key) {
+  const label = KEYCAP[key] ?? (/^[a-z0-9]$/.test(key) ? key.toUpperCase() : null);
+  if (!label) return;
+  const trail = $("#key-trail");
+  trail.classList.remove("fade");
+  keyBuf = [...keyBuf, key].slice(-SECRET.length);
+  // how far into the code are we? (the longest run at the end that matches its start)
+  let progress = 0;
+  for (let k = keyBuf.length; k > 0; k--) {
+    if (keyBuf.slice(-k).every((x, i) => x === SECRET[i])) { progress = k; break; }
+  }
+  const cap = document.createElement("span");
+  cap.className = "keycap";
+  cap.textContent = label;
+  trail.append(cap);
+  while (trail.children.length > SECRET.length) trail.firstElementChild.remove();
+  const caps = [...trail.children];
+  caps.forEach((c, i) => {
+    const lit = i >= caps.length - progress;
+    c.classList.toggle("lit", lit);
+    if (!lit) c.classList.add("dead");
+  });
+  if (!progress) cap.classList.add("miss");
+  else sfx.blip();
+
+  clearTimeout(trailTimer);
+  if (progress === SECRET.length) {
+    trail.classList.add("win");
+    setTimeout(() => { openSecret(); clearTrail(true); }, 700);
+    return;
+  }
+  trailTimer = setTimeout(() => clearTrail(), 2600); // idle: the trail fades away
+}
+
+function openSecret() {
+  sfx.judge("PERFECT");
+  $("#secret-page").hidden = false;
+  unlock("secret");
+  $("#secret-btn").focus({ preventScroll: true });
+}
+function closeSecret() {
+  $("#secret-page").hidden = true;
+  $("#press-start").focus({ preventScroll: true });
+}
+$("#secret-back").addEventListener("click", closeSecret);
 
 document.addEventListener("keydown", (e) => {
   const typing = e.target instanceof Element && e.target.closest("input, textarea");
@@ -303,6 +427,12 @@ document.addEventListener("keydown", (e) => {
   }
 
   if (!started) {
+    if (secretOpen()) {
+      if (e.key === "Escape") closeSecret();
+      return; // let Enter/Tab work on the secret page's own buttons
+    }
+    if (!e.repeat) coverKey(e.key.length === 1 ? e.key.toLowerCase() : e.key);
+    if (e.key.startsWith("Arrow")) e.preventDefault();
     if (e.key === "Enter") start();
     else if (e.code === "Space") { e.preventDefault(); if (!e.repeat) judge(); }
     return;

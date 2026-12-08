@@ -20,7 +20,9 @@ export const CHAPTERS = [
   { id: "omake", no: "EX", title: "Omake (Bonus Track)", bpm: 999, stars: 6, secret: true },
 ];
 
-const stars = (n) => "★".repeat(Math.min(n, 5)) + "☆".repeat(Math.max(0, 5 - n)) + (n > 5 ? "+" : "");
+// Difficulty stars, drawn with CSS (font star glyphs look different on every device).
+const stars = (n) =>
+  `<span class="stars" role="img" aria-label="difficulty ${n} of 5">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}${n > 5 ? "<b>+</b>" : ""}</span>`;
 
 export function chapterHead(ch) {
   return `
@@ -223,7 +225,7 @@ export function renderGames() {
       ${SITE.games.map((g, i) => `
         <div class="game-card panel" style="--tilt:${i % 2 ? 1.2 : -1.2}deg">
           ${g.image ? `<img class="game-img" src="${esc(g.image)}" alt="" loading="lazy">` : ""}
-          <span class="game-rank">${esc(g.rank)}</span>
+          ${g.rank && g.rank !== "—" ? `<span class="game-rank"><small>${esc(g.rankLabel || "MY RANK")}</small>${esc(g.rank)}</span>` : ""}
           <b>${esc(g.title)}</b>
           <span class="mono small">${esc(g.genre)} · ${esc(g.status)}</span>
         </div>`).join("")}
@@ -278,6 +280,7 @@ export async function renderDevlog() {
 
 // ---------------- Credits (afterword) ----------------
 // Built automatically from config.js, so every song, game and project you add gets credited.
+// Panels flow into balanced columns (see .credits-grid): the site's own credits first, top left.
 const FONTS = [
   { name: "Dela Gothic One", by: "artakana" },
   { name: "Bangers", by: "Vernon Adams" },
@@ -327,18 +330,6 @@ export async function renderCredits() {
 
     <div class="credits-grid">
       <section class="panel pad">
-        <h4 class="sfx-title small">ANIME &amp; MANGA</h4>
-        <p class="small">Titles, cover art and list data come from <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a>.
-        Cover art © its respective studios, publishers and artists.</p>
-        <div id="credits-anilist"><p class="muted small">loading titles…</p></div>
-      </section>
-      <section class="panel pad"><h4 class="sfx-title small">MUSIC</h4>${music}</section>
-      <section class="panel pad"><h4 class="sfx-title small">GAMES</h4>${games}</section>
-      <section class="panel pad"><h4 class="sfx-title small">WORKSHOP</h4>${work}</section>
-      ${extra.length ? `<section class="panel pad"><h4 class="sfx-title small">OTHER CREDITS</h4>${creditList(extra.map((c) => ({
-        main: c.what, sub: `© ${c.owner}${c.license ? ` · ${c.license}` : ""}`, subHTML: `© ${link(c.owner, c.url)}${c.license ? ` · ${esc(c.license)}` : ""}`,
-      })))}</section>` : ""}
-      <section class="panel pad">
         <h4 class="sfx-title small">BUILT WITH</h4>
         <ul class="credit-list">
           ${FONTS.map((f) => `<li><b>${link(f.name, `https://fonts.google.com/specimen/${f.name.replace(/ /g, "+")}`)}</b><span>font by ${esc(f.by)}, SIL Open Font License, via Google Fonts</span></li>`).join("")}
@@ -356,6 +347,18 @@ export async function renderCredits() {
           <li><b>Design &amp; code</b><span>© ${esc(me)}, vibe-coded with help from Claude (AI)</span></li>
         </ul>
       </section>
+      <section class="panel pad">
+        <h4 class="sfx-title small">ANIME &amp; MANGA</h4>
+        <p class="small">Titles, cover art and list data come from <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a>.
+        Cover art © its respective studios, publishers and artists.</p>
+        <div id="credits-anilist"><p class="muted small">loading titles…</p></div>
+      </section>
+      <section class="panel pad"><h4 class="sfx-title small">MUSIC</h4>${music}</section>
+      <section class="panel pad"><h4 class="sfx-title small">GAMES</h4>${games}</section>
+      <section class="panel pad"><h4 class="sfx-title small">WORKSHOP</h4>${work}</section>
+      ${extra.length ? `<section class="panel pad"><h4 class="sfx-title small">OTHER CREDITS</h4>${creditList(extra.map((c) => ({
+        main: c.what, sub: `© ${c.owner}${c.license ? ` · ${c.license}` : ""}`, subHTML: `© ${link(c.owner, c.url)}${c.license ? ` · ${esc(c.license)}` : ""}`,
+      })))}</section>` : ""}
     </div>`;
 
   try {

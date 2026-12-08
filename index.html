@@ -19,6 +19,16 @@
   <div class="paper-grain" aria-hidden="true"></div>
 
   <!-- ===================== TITLE SCREEN (manga cover) ===================== -->
+  <!-- Secret page: on the cover, type  up up down down left left right right B A -->
+  <section id="secret-page" class="secret-page" hidden aria-label="Secret page">
+    <div class="secret-sheet">
+      <span class="secret-tag">ひみつ · SECRET PAGE</span>
+      <p class="secret-lead">Whoa. You typed the code on the cover. Nobody reads the cover.</p>
+      <a class="secret-btn" id="secret-btn" href="https://youtu.be/dQw4w9WgXcQ" target="_blank" rel="noopener">NOW THAT YOU HAVE REACHED THIS PAGE, PRESS ME!</a>
+      <button class="secret-back" id="secret-back" type="button">← back to the cover <kbd>Esc</kbd></button>
+    </div>
+  </section>
+
   <section id="title" class="title-screen">
     <div class="cover">
       <div class="cover-top">
@@ -27,11 +37,14 @@
       </div>
       <h1 class="cover-name" data-text="IRUMII">IRUMII</h1>
       <p class="cover-sub" id="cover-sub"></p>
+      <p class="cover-aside">I did this out of boredom btw during December</p>
       <div class="cover-art">
         <div class="cover-burst" aria-hidden="true"></div>
         <div class="mascot cover-mascot" id="cover-mascot"></div>
         <span class="sfx sfx-a" aria-hidden="true">DOKI</span>
         <span class="sfx sfx-b" aria-hidden="true">DOKI</span>
+        <!-- the keys you press on the cover show up here (and light up for the secret code) -->
+        <div class="key-trail" id="key-trail" aria-hidden="true"></div>
       </div>
       <div class="judge" id="judge" aria-live="polite"></div>
       <div class="combo" id="combo"></div>
@@ -46,7 +59,7 @@
   <!-- ===================== THE BOOK ===================== -->
   <div id="app" class="app" hidden>
     <header class="topbar">
-      <a href="#toc" class="logo">IRUMII<span>.</span></a>
+      <a href="#toc" class="logo" title="Back to the cover">IRUMII<span>.</span></a>
       <nav class="chapnav" id="chapnav" aria-label="Chapters"></nav>
       <div class="tools">
         <button id="btn-sound" class="tool" aria-pressed="false" title="Beat: OFF">♪</button>
@@ -107,19 +120,24 @@
         </header>
         <div id="credits-body"></div>
       </section>
+
+      <!-- the footer is printed on the sheet too, so the paper runs to the bottom of the page -->
+      <footer class="footer mono">
+        drawn in ink &amp; JavaScript · vibe-coded by Irumii · press <kbd>~</kbd> · <a href="#credits">credits</a>
+      </footer>
+      <!-- the sheet's own bottom corners: they sit at the end of the page, grab one to turn it -->
+      <span class="sheet-corner prev" aria-hidden="true"></span>
+      <span class="sheet-corner next" aria-hidden="true"></span>
     </main>
 
     <!-- Page edges: click the arrow, or grab the edge and drag to turn the page -->
     <button class="page-edge prev" id="edge-prev" aria-label="Previous chapter (or drag to turn back)">
-      <span class="edge-arrow" aria-hidden="true">◀</span><span class="edge-corner" aria-hidden="true"></span>
+      <span class="edge-arrow" aria-hidden="true">◀</span>
     </button>
     <button class="page-edge next" id="edge-next" aria-label="Next chapter (or drag to turn the page)">
-      <span class="edge-arrow" aria-hidden="true">▶</span><span class="edge-corner" aria-hidden="true"></span>
+      <span class="edge-arrow" aria-hidden="true">▶</span>
     </button>
 
-    <footer class="footer mono">
-      drawn in ink &amp; JavaScript · vibe-coded by Irumii · press <kbd>~</kbd> · <a href="#credits">credits</a>
-    </footer>
   </div>
 
   <!-- ===================== MASCOT DOCK ===================== -->

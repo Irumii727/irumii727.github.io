@@ -109,6 +109,8 @@ export function jump(el) {
   el.classList.remove("jump");
   void el.offsetWidth;
   el.classList.add("jump");
+  clearTimeout(el._jumpT);
+  el._jumpT = setTimeout(() => el.classList.remove("jump"), 480); // hand the beat-hop back
 }
 
 export function setSecret(on) {
