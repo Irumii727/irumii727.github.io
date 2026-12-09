@@ -161,6 +161,7 @@ let notesPlayed = 0;
 export function renderMusic() {
   const covers = SITE.guitar.clips.filter((c) => c.video).reverse();
   const otherClips = SITE.guitar.clips.filter((c) => !c.video);
+  const gear = (SITE.guitar.gear || []).filter((g) => !isPlaceholder(g));
   $("#music").innerHTML = `
     <div id="music-deck"></div>
     <div class="guitar panel pad">
@@ -176,10 +177,10 @@ export function renderMusic() {
       ${covers.length ? `
       <h4 class="sfx-title small covers-title">MY COVERS <span class="muted small">(old ones, from my IG stories)</span></h4>
       <ol class="covers">${covers.map(coverCard).join("")}</ol>` : ""}
-      <div class="two-col">
-        <div><h4 class="sfx-title small">MY GEAR</h4><ul class="plain">${SITE.guitar.gear.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></div>
+      ${gear.length || otherClips.length ? `<div class="two-col">
+        ${gear.length ? `<div><h4 class="sfx-title small">MY GEAR</h4><ul class="plain">${gear.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></div>` : ""}
         ${otherClips.length ? `<div><h4 class="sfx-title small">MY CLIPS</h4><ul class="plain clips">${otherClips.map(clip).join("")}</ul></div>` : ""}
-      </div>
+      </div>` : ""}
     </div>`;
   wireCovers($("#music"));
 

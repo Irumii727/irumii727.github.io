@@ -91,7 +91,8 @@ export const SITE = {
     //   Videos show as story cards under the fretboard (newest first). Optional: poster (a .jpg), date,
     //   original + from (the song's artist / the anime or game it's from, also used on the Credits page),
     //   hint: a clue instead of the song name (a "guess the song" clip). Add answer: "..." to reveal it.
-    gear: ["Guitar: (placeholder)", "Amp / interface: (placeholder)", "Favourite pick: (placeholder)"],
+    // gear: hidden while empty. e.g. ["Guitar: ...", "Amp / interface: ...", "Favourite pick: ..."]
+    gear: [],
     clips: [
       { title: "Watashi no Koi wa Hotchkiss", jp: "私の恋はホッチキス", tag: "SOLO", original: "Houkago Tea Time", from: "K-ON!",
         date: "2023-08-24", video: "assets/guitar/2023-08-24-hotchkiss.mp4", poster: "assets/guitar/2023-08-24-hotchkiss.jpg" },
