@@ -212,7 +212,21 @@ export const SITE = {
 
   // ---------- Credits page: anything else you used that isn't yours ----------
   // e.g. { what: "Background art", owner: "Artist name", url: "https://...", license: "CC BY 4.0" }
-  credits: [],
+  credits: [
+    // easter egg audio (js/scare.js)
+    {
+      what: "“Sayo-nara” from the Doki Doki Literature Club! soundtrack",
+      owner: "Team Salvato (music by Dan Salvato)",
+      url: "https://ddlc.moe",
+      license: "plays in a secret easter egg, unedited. Non-commercial fan use; this site isn't affiliated with or endorsed by Team Salvato",
+    },
+    {
+      what: "Scream sound effect (secret easter egg)",
+      owner: "its original creator",
+      url: "",
+      license: "source unknown. If it's yours, reach me on GitHub and I'll credit you properly or take it down",
+    },
+  ],
 
   // ---------- Bonus: Omake (unlocked by the Konami code) ----------
   omake: [

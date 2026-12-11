@@ -1830,3 +1830,119 @@ body.beat-strong .party-hat { animation: hat-hop 0.3s ease-out; }
   .bday-badge { width: 84px; height: 84px; }
   .bday-badge span { font-size: 1.7rem; }
 }
+
+/* =====================================================================
+   Easter egg (js/scare.js)
+   ===================================================================== */
+.inku-blood, .inku-scream, .inku-scream-skin { display: none; }
+.mascot.bloody .inku-blood { display: inline; }
+.mascot.bloody .inku-eye circle { fill: #ff2436; }
+.mascot.stare .inku-eye circle { display: none; }
+.mascot.scream .inku-scream, .mascot.scream .inku-scream-skin { display: inline; }
+.mascot.scream .inku-eye, .mascot.scream .inku-blush,
+.mascot.scream .inku-mouth-open, .mascot.scream .inku-mouth-closed { display: none; }
+
+body.scare-lock { overflow: hidden; }
+body.scare-lock .mascot-dock { visibility: hidden; }
+
+.scare-layer { position: fixed; inset: 0; z-index: 200; background: rgba(0, 0, 0, 0); transition: background 2.4s linear, opacity 1.2s; cursor: default; }
+.scare-layer.dim { background: rgba(14, 0, 2, 0.5); }
+.scare-layer.black { background: #000; transition: none; }
+.scare-layer.haunt { background: radial-gradient(ellipse at center, rgba(90, 0, 12, 0.2), rgba(0, 0, 0, 0.9) 78%); transition: none; }
+.scare-layer.fade { opacity: 0; }
+
+.scare-fig { position: fixed; left: 50%; top: 56%; width: min(230px, 44vw); translate: -50% -50%; pointer-events: none; }
+.scare-fig.haunt { transform: scale(calc(var(--s, 1) * var(--flip, 1)), var(--s, 1)) rotate(var(--r, 0deg)); }
+.scare-inku .inku-shadow { display: none; }
+.scare-inku.twitch svg { animation: scare-twitch 0.16s steps(2) infinite; }
+@keyframes scare-twitch {
+  0% { transform: translate(0, 0) rotate(0); }
+  50% { transform: translate(-3px, 2px) rotate(-2deg); }
+  100% { transform: translate(3px, -1px) rotate(2deg); }
+}
+.scare-inku.bloody svg {
+  filter: drop-shadow(5px 0 0 rgba(255, 0, 40, 0.75)) drop-shadow(-5px 0 0 rgba(0, 240, 255, 0.5)) contrast(1.3);
+  animation: scare-glitch 0.3s steps(3) infinite;
+}
+@keyframes scare-glitch {
+  0% { clip-path: none; transform: none; }
+  33% { clip-path: inset(0 0 58% 0); transform: translateX(-9px); }
+  66% { clip-path: inset(46% 0 0 0); transform: translateX(11px) skewX(-8deg); }
+}
+.scare-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: max-content;
+  max-width: min(340px, 80vw);
+  translate: -50% -8px;
+  background: var(--white);
+  color: #7a0010;
+  border: 4px solid var(--ink);
+  border-radius: 6px 22px 4px 18px;
+  padding: 10px 16px;
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.6;
+  box-shadow: 5px 5px 0 #7a0010;
+  opacity: 0;
+  overflow-wrap: anywhere;
+}
+.scare-bubble.show { opacity: 1; animation: scare-twitch 0.22s steps(2) infinite; }
+
+body.haunted #app { filter: grayscale(1) contrast(2.2) brightness(0.32) sepia(1) hue-rotate(-50deg) saturate(6); }
+body.haunted #pages { animation: haunt-slice 0.6s steps(1) infinite; }
+body.haunted .topbar { animation: haunt-shift 0.45s steps(1) infinite; }
+@keyframes haunt-slice {
+  0% { clip-path: none; translate: 0; }
+  20% { clip-path: inset(12% 0 60% 0); translate: -18px 0; }
+  40% { clip-path: inset(38% 0 28% 0); translate: 26px 0; }
+  60% { clip-path: none; translate: 0; }
+  80% { clip-path: inset(66% 0 6% 0); translate: -10px 0; }
+}
+@keyframes haunt-shift { 0% { translate: 0; } 30% { translate: 14px 0; } 60% { translate: -8px 3px; } }
+.scare-word {
+  position: fixed;
+  font-family: var(--f-title);
+  font-size: clamp(2rem, 9vw, 5.5rem);
+  line-height: 1;
+  color: #ff1a2d;
+  text-shadow: 4px 0 rgba(0, 240, 255, 0.6), -4px 0 rgba(255, 0, 60, 0.8);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: scare-word 0.7s steps(4) forwards;
+}
+@keyframes scare-word { 0% { opacity: 0; scale: 1.4; } 25% { opacity: 1; scale: 1; } 75% { opacity: 1; } 100% { opacity: 0; scale: 0.96; } }
+
+.press-start.stuck { animation-play-state: paused; filter: saturate(0.4); }
+.press-start.stuck:hover, .press-start.stuck:active { translate: 0 0; box-shadow: 6px 6px 0 var(--ink); }
+.mascot.cover-mascot.frozen * { animation-play-state: paused !important; }
+
+.jumpscare {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #24082f 0%, #0b0210 38%, #000 70%);
+}
+.jumpscare-face {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(135vmin, 1150px);
+  translate: -50% -53%; /* eyes and the whole mouth in view */
+  animation: jumpscare-in 0.22s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.jumpscare-face svg {
+  filter: drop-shadow(0 0 4vmin rgba(150, 60, 255, 0.85)) contrast(1.15) brightness(0.92);
+  animation: jumpscare-shake 0.1s steps(2) infinite;
+}
+.jumpscare-face .inku-shadow { display: none; }
+@keyframes jumpscare-in { from { scale: 0.3; } to { scale: 1; } }
+@keyframes jumpscare-shake {
+  0% { transform: translate(0, 0) rotate(0); }
+  50% { transform: translate(-1.2%, 0.8%) rotate(-1.5deg); }
+  100% { transform: translate(1%, -0.6%) rotate(1.2deg); }
+}
+.jumpscare.out { opacity: 0; transition: opacity 0.4s; }

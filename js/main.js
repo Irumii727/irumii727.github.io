@@ -14,6 +14,7 @@ import { liftPage, grabAt, setPoint, turnPage, settlePage, releasePage } from ".
 import { onPlayer, paint } from "./player.js";
 import { mountDeck } from "./tapedeck.js";
 import { isBirthday, ageOn, confettiRain } from "./birthday.js";
+import { initScare, poke as scarePoke, isStuck, stuckPress, takeAfterword } from "./scare.js";
 
 document.documentElement.style.setProperty("--spb", `${secondsPerBeat}s`);
 
@@ -84,6 +85,7 @@ function judge() {
 }
 
 function start() {
+  if (isStuck()) return stuckPress();
   if (started) return;
   started = true;
   primeAudio();
@@ -103,6 +105,8 @@ function start() {
       } else {
         setTimeout(() => say(`Welcome to Irumii's place! I'm Inku. Grab the page edge (or press ← →) to flip pages, and ~ opens the terminal.`, undefined, { hold: true }), 700);
       }
+    } else if (takeAfterword()) {
+      setTimeout(() => say("…Sorry about that. I don't know what came over me. I'm fine now. Really. :)", undefined, { hold: true }), 700);
     }
   }, 650);
 }
@@ -394,8 +398,21 @@ $("#ach-close").addEventListener("click", () => $("#ach-modal").close());
 let pokes = 0;
 $("#dock-mascot").addEventListener("click", () => {
   pokes++;
-  say(POKES[(pokes - 1) % POKES.length]);
   if (pokes === 5) unlock("poke");
+  if (scarePoke(pokes)) return; // js/scare.js
+  say(POKES[(pokes - 1) % POKES.length]);
+});
+initScare({
+  say,
+  quiet() {
+    if ($("#terminal").classList.contains("open")) toggleTerminal();
+    setMini(false);
+    $("#bubble")?.classList.remove("show");
+  },
+  toCover() {
+    turning = false;
+    backToCover();
+  },
 });
 $("#cover-mascot").addEventListener("pointerdown", () => say("Hi! Press START when you're ready!"));
 

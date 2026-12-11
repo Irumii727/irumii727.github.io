@@ -1,7 +1,8 @@
 // =====================================================================
 //  Inku — the site's original ink mascot. Drawn 100% in SVG code.
 //  .blink closes the eyes, .talk opens the mouth, .secret adds the
-//  bonus outfit (unlocked by the Konami code).
+//  bonus outfit (unlocked by the Konami code). .bloody and .scream are
+//  used by js/scare.js.
 // =====================================================================
 
 const SVG = `
@@ -10,6 +11,16 @@ const SVG = `
     <pattern id="tone" width="6" height="6" patternUnits="userSpaceOnUse">
       <circle cx="3" cy="3" r="1.3" fill="#111"/>
     </pattern>
+    <radialGradient id="scream-skin" cx="50%" cy="56%" r="56%">
+      <stop offset="0" stop-color="#ece8df"/><stop offset="0.62" stop-color="#c4bdb1"/><stop offset="1" stop-color="#6e675e"/>
+    </radialGradient>
+    <radialGradient id="scream-socket">
+      <stop offset="0" stop-color="#000"/><stop offset="0.55" stop-color="#050404"/><stop offset="1" stop-color="#3b3530" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="scream-throat" cx="50%" cy="42%" r="62%">
+      <stop offset="0" stop-color="#000"/><stop offset="0.7" stop-color="#090405"/><stop offset="1" stop-color="#3d0b16"/>
+    </radialGradient>
+    <clipPath id="scream-mouth"><ellipse cx="100" cy="158" rx="18" ry="28"/></clipPath>
   </defs>
   <ellipse class="inku-shadow" cx="100" cy="239" rx="44" ry="5.5" fill="#111" fill-opacity="0.2"/>
   <g class="inku-fig">
@@ -41,9 +52,23 @@ const SVG = `
     <!-- scarf -->
     <path d="M117 168 L130 193 L111 188 Z" fill="var(--accent,#e8202a)" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
     <path d="M62 156 Q100 174 138 156 L138 169 Q100 188 62 169 Z" fill="var(--accent,#e8202a)" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+    <!-- .bloody -->
+    <g class="inku-blood" fill="#8f0013">
+      <path d="M71 172 q-1 14 2 26 q1 6 -3 6 q-4 0 -3 -6 q2 -12 -2 -24 Z"/>
+      <path d="M118 186 c6 -5 13 -1 11 5 c5 2 3 9 -2 8 c-2 6 -10 5 -10 -1 c-6 -1 -5 -10 1 -12 Z"/>
+      <circle cx="134" cy="184" r="2.6"/><circle cx="111" cy="200" r="2"/><circle cx="128" cy="205" r="1.6"/>
+      <path d="M93 173 q2 10 -1 17 q-1 4 -4 2 q-2 -3 1 -7 q3 -5 1 -12 Z"/>
+      <circle cx="148" cy="206" r="3"/><circle cx="56" cy="200" r="2.4"/>
+    </g>
   </g>
   <g class="inku-head">
     <circle cx="100" cy="100" r="66" fill="#fff" stroke="#111" stroke-width="5"/>
+    <!-- .scream -->
+    <g class="inku-scream-skin">
+      <path d="M62 132 Q58 204 100 208 Q142 204 138 132 Z" fill="#b3ab9f" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="100" cy="100" r="63.5" fill="url(#scream-skin)"/>
+      <path d="M64 140 Q62 200 100 205 Q138 200 136 140 Q100 150 64 140 Z" fill="url(#scream-skin)"/>
+    </g>
     <!-- side locks -->
     <path d="M35 98 Q28 142 46 154 L48 116 Z" fill="#111"/>
     <path d="M165 98 Q172 142 154 154 L152 116 Z" fill="#111"/>
@@ -87,13 +112,46 @@ const SVG = `
       <circle cx="118" cy="111" r="4.2" fill="#fff"/><circle cx="125" cy="124" r="2" fill="#fff"/>
     </g>
     <!-- blush -->
-    <g stroke="var(--accent,#e8202a)" stroke-width="2.5" stroke-linecap="round">
+    <g class="inku-blush" stroke="var(--accent,#e8202a)" stroke-width="2.5" stroke-linecap="round">
       <path d="M58 138 l5 -6 M65 139 l5 -6 M72 140 l5 -6"/>
       <path d="M124 140 l5 -6 M131 139 l5 -6 M138 138 l5 -6"/>
     </g>
     <!-- mouth -->
     <path class="inku-mouth-closed" d="M93 141 Q96.5 146 100 141 Q103.5 146 107 141" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/>
     <ellipse class="inku-mouth-open" cx="100" cy="144" rx="6" ry="6" fill="#111"/>
+    <!-- .bloody -->
+    <g class="inku-blood" fill="#8f0013" stroke="#8f0013" stroke-linecap="round">
+      <path d="M73 131 C71 142 74 150 70 162" stroke-width="5" fill="none"/>
+      <circle cx="70" cy="166" r="4.6" stroke="none"/>
+      <path d="M126 131 C128 144 125 152 129 167" stroke-width="5" fill="none"/>
+      <circle cx="129" cy="171" r="4.6" stroke="none"/>
+      <path d="M104 147 q2 8 -1 15" stroke-width="3" fill="none"/>
+      <circle cx="103" cy="165" r="2.8" stroke="none"/>
+      <path d="M140 132 c5 -4 11 0 8 5 c4 3 0 8 -4 6 c-3 4 -9 1 -7 -3 c-4 -2 -1 -8 3 -8 Z" stroke="none"/>
+      <circle cx="151" cy="128" r="1.8" stroke="none"/><circle cx="136" cy="146" r="1.5" stroke="none"/>
+      <path d="M56 120 c4 -2 7 2 5 5 c-2 3 -7 2 -7 -1 Z" stroke="none"/>
+    </g>
+    <!-- .scream -->
+    <g class="inku-scream">
+      <ellipse cx="78" cy="113" rx="18" ry="21" fill="url(#scream-socket)"/>
+      <ellipse cx="122" cy="113" rx="18" ry="21" fill="url(#scream-socket)"/>
+      <ellipse cx="78" cy="115" rx="8" ry="11" fill="#000"/>
+      <ellipse cx="122" cy="115" rx="8" ry="11" fill="#000"/>
+      <circle cx="80" cy="112" r="1.4" fill="#d9d2c4" opacity="0.7"/>
+      <circle cx="120" cy="112" r="1.4" fill="#d9d2c4" opacity="0.7"/>
+      <g stroke="#4a443d" stroke-width="2.6" fill="none" stroke-linecap="round">
+        <path d="M58 94 Q72 86 90 99"/><path d="M142 94 Q128 86 110 99"/>
+        <path d="M92 100 Q100 106 108 100"/>
+        <path d="M96 118 Q100 132 104 118"/>
+        <path d="M78 134 Q72 156 80 176"/><path d="M122 134 Q128 156 120 176"/>
+      </g>
+      <ellipse cx="100" cy="158" rx="24" ry="34" fill="#5c1626" stroke="#111" stroke-width="3.5"/>
+      <ellipse cx="100" cy="158" rx="18" ry="28" fill="url(#scream-throat)"/>
+      <g clip-path="url(#scream-mouth)" fill="#e9e0c4" stroke="#2a1a14" stroke-width="1.1" stroke-linejoin="round">
+        <path d="M78 128 L122 128 L122 137 L118 142 L115 136 L111 143 L107 136 L103 144 L100 137 L97 144 L93 136 L89 143 L85 136 L82 142 L78 137 Z"/>
+        <path d="M78 188 L122 188 L122 180 L118 175 L115 181 L111 174 L107 181 L103 173 L100 180 L97 173 L93 181 L89 174 L85 181 L82 175 L78 180 Z"/>
+      </g>
+    </g>
   </g>
   </g>
 </svg>`;
@@ -101,7 +159,9 @@ const SVG = `
 const mounted = [];
 
 export function mountMascot(el) {
-  el.innerHTML = SVG;
+  // each Inku gets its own ids: a gradient inside a hidden Inku would blank out the visible ones
+  const n = mounted.length + 1;
+  el.innerHTML = SVG.replace(/(id="|url\(#)([\w-]+)/g, `$1$2-${n}`);
   mounted.push(el);
   return el;
 }

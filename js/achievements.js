@@ -17,6 +17,7 @@ export const ACHIEVEMENTS = [
   { id: "sudo", name: "Nice Try", desc: "Tried to sudo your way in." },
   { id: "maimai", name: "Arcade Regular", desc: "Found the maimai corner." },
   { id: "secret", name: "You Know The Rules", desc: "Pressed the button on the secret page. No regrets." },
+  { id: "scare", name: "Ink Stains", desc: "Poked Inku one too many times. Then pressed START anyway." },
 ];
 
 const KEY = "irumii-achievements";
