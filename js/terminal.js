@@ -3,7 +3,7 @@
 // =====================================================================
 import { SITE } from "./config.js";
 import { $ } from "./util.js";
-import { loadAniList } from "./anilist.js";
+import { loadAniList, entryState } from "./anilist.js";
 import { loadGitHub } from "./github.js";
 import { resume, pause, next, state as playerState } from "./player.js";
 import { unlock, ACHIEVEMENTS, has, count } from "./achievements.js";
@@ -56,7 +56,10 @@ const COMMANDS = {
     try {
       const { anime } = await loadAniList();
       if (!anime.length) return inku("Nothing on the watchlist right now!");
-      anime.slice(0, 8).forEach((e) => print(`  ▶ ${e.media.title.english || e.media.title.romaji}  —  EP ${e.progress}/${e.media.episodes ?? "??"}`));
+      anime.slice(0, 8).forEach((e) => {
+        const { done, again } = entryState(e, "anime");
+        print(`  ${done ? "★" : again ? "↻" : "▶"} ${e.media.title.english || e.media.title.romaji}  —  EP ${e.progress}/${e.media.episodes ?? "??"}${done ? " (finished)" : again ? " (rewatching)" : ""}`);
+      });
     } catch { inku("AniList didn't answer. Try again in a bit."); }
   },
   async reading() {
@@ -64,7 +67,10 @@ const COMMANDS = {
     try {
       const { manga } = await loadAniList();
       if (!manga.length) return inku("No manga open right now. Suspicious.");
-      manga.slice(0, 8).forEach((e) => print(`  ▤ ${e.media.title.english || e.media.title.romaji}  —  CH. ${e.progress}/${e.media.chapters ?? "??"}`));
+      manga.slice(0, 8).forEach((e) => {
+        const { done, again } = entryState(e, "manga");
+        print(`  ${done ? "★" : again ? "↻" : "▤"} ${e.media.title.english || e.media.title.romaji}  —  CH. ${e.progress}/${e.media.chapters ?? "??"}${done ? " (finished)" : again ? " (rereading)" : ""}`);
+      });
     } catch { inku("AniList didn't answer. Try again in a bit."); }
   },
   async stats() {
