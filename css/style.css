@@ -586,6 +586,9 @@ main {
 /* centred on the sheet's edge, but never pushed off-screen */
 .page-edge.prev .edge-arrow { right: min(calc(var(--grab) - 20px), calc(var(--grab) + var(--sheet-l) - 46px)); }
 .page-edge.next .edge-arrow { left: min(calc(var(--grab) - 20px), calc(var(--grab) + var(--sheet-r) - 46px)); }
+/* the grab zone is as tall as the window, so a focus ring around it looks like a stray red line: ring the arrow instead */
+.page-edge:focus-visible { outline: none; }
+.page-edge:focus-visible .edge-arrow { outline: 3px solid var(--accent); outline-offset: 3px; }
 .page-edge.next:hover .edge-arrow { translate: 4px -50%; scale: 1.1; }
 .page-edge.prev:hover .edge-arrow { translate: -4px -50%; scale: 1.1; }
 /* the sheet's bottom corner, curling up a little so you want to grab it */
