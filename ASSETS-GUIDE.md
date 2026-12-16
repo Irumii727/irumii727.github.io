@@ -8,7 +8,8 @@ assets/
   profile/    your profile picture
   music/      album art, and audio you made yourself
   guitar/     your guitar recordings (audio or video)
-  games/      game screenshots
+  games/      game screenshots (top10/ and honorary/ have the official banners)
+  setup/      pictures of my PC parts
   workshop/   renders, project screenshots, thumbnails
 ```
 
@@ -68,12 +69,20 @@ guitar: {
 },
 ```
 
-**Games** (Ch.4). `image` is optional:
+**Games** (Ch.4). `image` is optional, a wide banner about 460x215. Add `art: ["https://..."]` if it's official art:
 ```js
 games: [
   { title: "Game name", genre: "Rhythm", rank: "S", status: "Playing", image: "assets/games/game.jpg" },
 ],
-setup: ["PC: ...", "Keyboard: ...", "Headset: ..."],
+setup: [
+  { part: "GPU", name: "AMD Radeon RX 6600", specs: ["8GB GDDR6"], img: "assets/setup/gpu.webp", by: "ASRock", link: "https://..." },
+  "Headset: ...", // a plain line works too
+],
+```
+
+**Still Installed** (Ch.4, `honorary`). `image` is a wide banner, about 460x215. If it's official art, add `art` with the page(s) it came from so the Credits page links them. Leave `art` out for your own screenshots:
+```js
+{ title: "Game name", genre: "Rhythm", by: "Developer", image: "assets/games/honorary/game.webp", art: ["https://store.steampowered.com/app/..."] },
 ```
 
 **Workshop** (Ch.5). The picture shows when the card is flipped:

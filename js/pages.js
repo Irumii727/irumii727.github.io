@@ -240,7 +240,7 @@ export function renderGames() {
     <ol class="game-grid">
       ${SITE.games.map((g, i) => `
         <li class="game-card panel${g.featured ? " featured" : ""}" style="--tilt:${i % 2 ? 1.2 : -1.2}deg">
-          ${g.image ? `<img class="game-img" src="${esc(g.image)}" alt="" loading="lazy">` : ""}
+          ${g.image ? `<img class="game-img" src="${esc(g.image)}" alt="" width="460" height="215" loading="lazy" decoding="async">` : ""}
           ${g.rank && g.rank !== "—" ? `<span class="game-rank"><small>${esc(g.rankLabel || "MY RANK")}</small>${esc(g.rank)}</span>` : ""}
           <span class="game-pos mono">No.${i + 1}</span>
           <b>${esc(g.title)}</b>
@@ -257,19 +257,44 @@ export function renderGames() {
       <ul class="honor-list">
         ${SITE.honorary.map((g) => `
           <li class="honor${g.tag ? " retired" : ""}">
+            ${g.image ? `<img class="honor-img" src="${esc(g.image)}" alt="" width="460" height="215" loading="lazy" decoding="async">` : ""}
             <b>${esc(g.title)}</b>
             <span class="mono small">${esc(g.genre || "")}${g.note ? ` · <i>${esc(g.note)}</i>` : ""}</span>
             ${g.tag ? `<span class="honor-tag">${esc(g.tag)}</span>` : ""}
           </li>`).join("")}
       </ul>
     </section>` : ""}
-    <div class="panel pad"><h4 class="sfx-title small">MY SETUP</h4><ul class="plain">${SITE.setup.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>`;
+    ${setupPanel()}`;
 
   $("#games [data-goto-corner]")?.addEventListener("click", () => {
     $("#maimai-corner").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   watchCorner();
   wireAlbum();
+}
+
+/** MY SETUP: a photo card for each PC part, then any plain text lines. Hidden while there's nothing real to show. */
+const setupParts = () => (SITE.setup || []).filter((s) => s.part);
+function setupPanel() {
+  const parts = setupParts();
+  const lines = (SITE.setup || []).filter((s) => typeof s === "string" && !isPlaceholder(s));
+  if (!parts.length && !lines.length) return "";
+  return `
+    <section class="panel pad setup">
+      <h4 class="sfx-title small">MY SETUP <span class="muted small">(the PC behind all of this)</span></h4>
+      ${parts.length ? `<ul class="rig">
+        ${parts.map((p) => `
+          <li class="rig-part">
+            <div class="rig-photo">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" decoding="async">` : ""}</div>
+            <div class="rig-info">
+              <span class="rig-tag">${esc(p.part)}</span>
+              <b>${esc(p.name)}</b>
+              ${p.specs?.length ? `<span class="mono small">${p.specs.map(esc).join(" · ")}</span>` : ""}
+            </div>
+          </li>`).join("")}
+      </ul>` : ""}
+      ${lines.length ? `<ul class="plain">${lines.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
+    </section>`;
 }
 
 // ---------------- Ch.4 maimai corner ----------------
@@ -415,17 +440,20 @@ function wireAlbum() {
   });
 }
 
-/** The corner counts as found once most of it has been on screen. */
+/** The corner counts as found once it's well into view. The margins count a block as "in view" when it crosses the middle
+    of the screen: a "35% visible" rule never fires on phones, where the corner is several screens tall. */
 function watchCorner() {
   const corner = $("#maimai-corner");
   if (!corner) return;
   const io = new IntersectionObserver((entries) => {
-    if (!entries.some((e) => e.isIntersecting)) return;
-    corner.classList.add("seen"); // starts the meter + stamp animations
-    unlock("maimai");
-    io.disconnect();
-  }, { threshold: 0.35 });
+    entries.filter((e) => e.isIntersecting).forEach((e) => {
+      e.target.classList.add("seen"); // corner: fills the rating meter. stamp card: stamps come down
+      if (e.target === corner) unlock("maimai");
+      io.unobserve(e.target);
+    });
+  }, { rootMargin: "-25% 0px -30% 0px" });
   io.observe(corner);
+  io.observe($(".stamp-card", corner));
 }
 
 // ---------------- Ch.5 workshop ----------------
@@ -488,9 +516,20 @@ const isPlaceholder = (s) => /placeholder/i.test(s || "");
 const LICENSES = {
   "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
   "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
+  "CC BY-NC 4.0": "https://creativecommons.org/licenses/by-nc/4.0/",
   "CC0": "https://creativecommons.org/publicdomain/zero/1.0/",
 };
 const licenseLink = (name) => link(name, LICENSES[name]);
+
+const artSource = (url) => (/steampowered/.test(url) ? "Steam" : /play\.google/.test(url) ? "Google Play" : /github/.test(url) ? "osu!resources" : "the official site");
+
+/** "Steam" for one page, "Steam (1, 2, 3)" when a card mixes art from several pages of the same store. */
+function artLinks(urls) {
+  const groups = {};
+  urls.forEach((u) => (groups[artSource(u)] ||= []).push(u));
+  return Object.entries(groups).map(([name, us]) =>
+    us.length === 1 ? link(name, us[0]) : `${name} (${us.map((u, i) => link(i + 1, u)).join(", ")})`).join(" and ");
+}
 
 function creditList(items) {
   const real = items.filter((x) => x && !isPlaceholder(x.main) && !isPlaceholder(x.sub));
@@ -515,7 +554,8 @@ export async function renderCredits() {
 
   const games = creditList([...SITE.games, ...(SITE.honorary || [])].map((g) => ({
     main: g.title,
-    sub: `© ${g.by || "its developer and publisher"}.${g.image ? " Screenshot taken by me while playing." : ""}`,
+    sub: `© ${g.by || "its developer and publisher"}.${g.image && !g.art ? " Screenshot taken by me while playing." : ""}`,
+    subHTML: g.art ? `© ${esc(g.by || "its developer and publisher")}. Official art from ${artLinks(g.art)}${g.license ? `, ${licenseLink(g.license)}, cropped and combined` : ""}.` : undefined,
   })));
 
   const work = creditList(SITE.workshop.map((w) => ({
@@ -531,6 +571,13 @@ export async function renderCredits() {
     sub: `photo by ${b.photo.by} · ${b.photo.license}`,
     subHTML: `photo by ${esc(b.photo.by)} · ${licenseLink(b.photo.license)}`,
   }))) : "";
+
+  const partPhotos = creditList(setupParts().filter((p) => p.img && p.by).map((p) => ({
+    main: p.name,
+    mainHTML: link(p.name, p.link),
+    sub: p.by,
+    subHTML: p.license ? `photo by ${esc(p.by)} · ${licenseLink(p.license)}` : `product picture © ${esc(p.by)}`,
+  })));
 
   const extra = (SITE.credits || []).filter((c) => !isPlaceholder(c.what));
 
@@ -576,6 +623,8 @@ export async function renderCredits() {
         resized and shown in black &amp; white ink. Each keeps its original license.</p>${branchPhotos}
         ${SITE.maimai?.album?.length ? `<p class="small"><b>Photo album:</b> my own play photos from the maimai DX cab's photo feature.
         Game screen, characters and frame © SEGA.</p>` : ""}</section>` : ""}
+      ${setupParts().some((p) => p.img && p.by) ? `<section class="panel pad"><h4 class="sfx-title small">MY SETUP PHOTOS</h4>
+        <p class="small">Cut out and resized. Product names and logos belong to their makers; none of them sponsor this site.</p>${partPhotos}</section>` : ""}
       ${extra.length ? `<section class="panel pad"><h4 class="sfx-title small">OTHER CREDITS</h4>${creditList(extra.map((c) => ({
         main: c.what, sub: `© ${c.owner}${c.license ? ` · ${c.license}` : ""}`, subHTML: `© ${link(c.owner, c.url)}${c.license ? ` · ${esc(c.license)}` : ""}`,
       })))}</section>` : ""}

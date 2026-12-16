@@ -104,7 +104,8 @@ export const SITE = {
   },
 
   // ---------- Ch.4 Game Room ----------
-  // My Top 10 right now, in order. image is optional, e.g. "assets/games/my-game.jpg" (a wide 16:9 screenshot looks best)
+  // My Top 10 right now, in order. image is optional: a wide banner (460x215 shape) across the top of the card
+  // art: for official art, the page(s) it came from (shown on the Credits page). Leave it out for my own screenshots
   // by: the developer/publisher, used on the Credits page, e.g. by: "HoYoverse"
   // rank: shown on the red badge ("—" or leaving it out hides it). rankLabel: the small caption above it (default "MY RANK"),
   //   e.g. rank: "Gold", rankLabel: "VALORANT"  or  rank: "S", rankLabel: "BEST GRADE"
@@ -112,6 +113,7 @@ export const SITE = {
   // featured: true makes the card twice as wide
   games: [
     { title: "maimai DX", genre: "Rhythm · Arcade", status: "Playing since Jan 2026", by: "SEGA",
+      image: "assets/games/top10/maimai.webp", art: ["https://maimai.sega.com/"],
       rank: String(MAIMAI_RATING), rankLabel: "RATING", featured: true,
       note: "Going to different branches just to visit their maimai cabs is a hobby now.",
       facts: [
@@ -122,15 +124,24 @@ export const SITE = {
         ["Best score", "Break The Speakers · 100.7263% SSS+"],
         ["SSS+ / SSS / FC", "12 / 53 / 57"],
       ] },
-    { title: "Fortnite", genre: "Battle royale", by: "Epic Games" },
-    { title: "Mobile Legends: Bang Bang", genre: "MOBA · Mobile", by: "Moonton" },
-    { title: "Danganronpa 1 · 2 · 3", genre: "Mystery · Visual novel", by: "Spike Chunsoft" },
-    { title: "Yakuza 0", genre: "Action · Crime drama", by: "SEGA / Ryu Ga Gotoku Studio" },
-    { title: "Neverness to Everness", genre: "Open-world RPG", by: "Hotta Studio / Perfect World Games" },
-    { title: "Zenless Zone Zero", genre: "Action RPG", by: "HoYoverse" },
-    { title: "Valorant / League of Legends", genre: "Tactical shooter · MOBA", by: "Riot Games" },
-    { title: "osu!", genre: "Rhythm", by: "ppy Pty Ltd" },
-    { title: "Roblox", genre: "Sandbox · Everything", by: "Roblox Corporation" },
+    { title: "Fortnite", genre: "Battle royale", by: "Epic Games",
+      image: "assets/games/top10/fortnite.webp", art: ["https://www.fortnite.com/"] },
+    { title: "Mobile Legends: Bang Bang", genre: "MOBA · Mobile", by: "Moonton",
+      image: "assets/games/top10/mobile-legends.webp", art: ["https://www.mobilelegends.com/"] },
+    { title: "Danganronpa 1 · 2 · 3", genre: "Mystery · Visual novel", by: "Spike Chunsoft",
+      image: "assets/games/top10/danganronpa.webp", art: ["https://store.steampowered.com/app/413410/", "https://store.steampowered.com/app/413420/", "https://store.steampowered.com/app/567640/"] },
+    { title: "Yakuza 0", genre: "Action · Crime drama", by: "SEGA / Ryu Ga Gotoku Studio",
+      image: "assets/games/top10/yakuza-0.webp", art: ["https://store.steampowered.com/app/638970/"] },
+    { title: "Neverness to Everness", genre: "Open-world RPG", by: "Hotta Studio / Perfect World Games",
+      image: "assets/games/top10/neverness-to-everness.webp", art: ["https://store.steampowered.com/app/4508340/"] },
+    { title: "Zenless Zone Zero", genre: "Action RPG", by: "HoYoverse",
+      image: "assets/games/top10/zenless-zone-zero.webp", art: ["https://store.steampowered.com/app/4162040/"] },
+    { title: "Valorant / League of Legends", genre: "Tactical shooter · MOBA", by: "Riot Games",
+      image: "assets/games/top10/valorant-league.webp", art: ["https://playvalorant.com/en-us/media/", "https://www.leagueoflegends.com/en-us/how-to-play/"] },
+    { title: "osu!", genre: "Rhythm", by: "ppy Pty Ltd",
+      image: "assets/games/top10/osu.webp", art: ["https://github.com/ppy/osu-resources"], license: "CC BY-NC 4.0" },
+    { title: "Roblox", genre: "Sandbox · Everything", by: "Roblox Corporation",
+      image: "assets/games/top10/roblox.webp", art: ["https://www.roblox.com/"] },
   ],
   // ---------- maimai corner (in Ch.4, under the Top 10) ----------
   // firstCredit: the day of my first maimai credit (2nd week of January 2026).
@@ -184,20 +195,59 @@ export const SITE = {
   },
 
   // Honorary games: still installed (or retired, but not forgotten). tag shows as a little stamp.
+  // image: a wide banner (460x215 shape). art: the page(s) it came from, listed on the Credits page.
   honorary: [
-    { title: "Guilty Gear -Strive-", genre: "Fighting", by: "Arc System Works" },
-    { title: "Hatsune Miku: Project DIVA Mega Mix+", genre: "Rhythm", by: "SEGA. Hatsune Miku © Crypton Future Media, INC" },
-    { title: "Persona 3 Reload / Persona 4 Golden / Persona 4 Arena Ultimax", genre: "JRPG · Fighting", by: "ATLUS / SEGA" },
-    { title: "Strinova", genre: "Anime shooter", by: "iDreamSky" },
-    { title: "Aniimo", genre: "Creature-collecting RPG" },
+    { title: "Guilty Gear -Strive-", genre: "Fighting", by: "Arc System Works",
+      image: "assets/games/honorary/guilty-gear-strive.webp", art: ["https://store.steampowered.com/app/1384160/"] },
+    { title: "Hatsune Miku: Project DIVA Mega Mix+", genre: "Rhythm", by: "SEGA. Hatsune Miku © Crypton Future Media, INC",
+      image: "assets/games/honorary/project-diva-mega-mix.webp", art: ["https://store.steampowered.com/app/1761390/"] },
+    { title: "Persona 3 Reload / Persona 4 Golden / Persona 4 Arena Ultimax", genre: "JRPG · Fighting", by: "ATLUS / SEGA",
+      image: "assets/games/honorary/persona.webp", art: ["https://store.steampowered.com/app/2161700/", "https://store.steampowered.com/app/1113000/", "https://store.steampowered.com/app/1602010/"] },
+    { title: "Strinova", genre: "Anime shooter", by: "iDreamSky",
+      image: "assets/games/honorary/strinova.webp", art: ["https://store.steampowered.com/app/1282270/"] },
+    { title: "Aniimo", genre: "Creature-collecting RPG", by: "Pawprint Studio",
+      image: "assets/games/honorary/aniimo.webp", art: ["https://store.steampowered.com/app/4126040/"] },
     { title: "Project SEKAI", genre: "Rhythm · Mobile", tag: "RETIRED", note: "still installed though",
-      by: "SEGA / Colorful Palette. Hatsune Miku © Crypton Future Media, INC" },
-    { title: "BanG Dream! Girls Band Party!", genre: "Rhythm · Mobile", tag: "RETIRED", note: "I miss playing Bandori", by: "Craft Egg / Bushiroad" },
-    { title: "Phigros", genre: "Rhythm · Mobile", by: "Pigeon Games" },
-    { title: "Geometry Dash", genre: "Rhythm platformer", by: "RobTop Games" },
-    { title: "CHUNITHM / Taiko no Tatsujin", genre: "Rhythm · Arcade", by: "SEGA / Bandai Namco" },
+      by: "SEGA / Colorful Palette. Hatsune Miku © Crypton Future Media, INC",
+      image: "assets/games/honorary/project-sekai.webp", art: ["https://pjsekai.sega.jp/"] },
+    { title: "BanG Dream! Girls Band Party!", genre: "Rhythm · Mobile", tag: "RETIRED", note: "I miss playing Bandori", by: "Craft Egg / Bushiroad",
+      image: "assets/games/honorary/bandori.webp", art: ["https://bang-dream-gbp-en.bushiroad.com/"] },
+    { title: "Phigros", genre: "Rhythm · Mobile", by: "Pigeon Games",
+      image: "assets/games/honorary/phigros.webp", art: ["https://play.google.com/store/apps/details?id=com.PigeonGames.Phigros"] },
+    { title: "Geometry Dash", genre: "Rhythm platformer", by: "RobTop Games",
+      image: "assets/games/honorary/geometry-dash.webp", art: ["https://store.steampowered.com/app/322170/"] },
+    { title: "CHUNITHM / Taiko no Tatsujin", genre: "Rhythm · Arcade", by: "SEGA / Bandai Namco",
+      image: "assets/games/honorary/chunithm-taiko.webp", art: ["https://chunithm.sega.com/", "https://store.steampowered.com/app/2288630/"] },
   ],
-  setup: ["PC / console: (placeholder)", "Controller / keyboard: (placeholder)", "Headset: (placeholder)"],
+  // My PC. Each part: part (the label on the photo), name, specs (short facts), img (in assets/setup/, cut-out
+  //   pictures look best), by + link (whose picture it is, for the Credits page) and license if it has a free one.
+  //   A plain line of text works too, e.g. "Headset: ..." (shows as a list under the photos).
+  setup: [
+    { part: "CPU", name: "AMD Ryzen 7 5700X", specs: ["8 cores / 16 threads", "AM4"],
+      img: "assets/setup/cpu-ryzen-7-5700x.webp", by: "Qurren", license: "CC BY-SA 4.0",
+      link: "https://commons.wikimedia.org/wiki/File:AMD_Ryzen_7_5700X_1.jpg" },
+    { part: "GPU", name: "AMD Radeon RX 6600", specs: ["ASRock Challenger D", "8GB GDDR6"],
+      img: "assets/setup/gpu-asrock-rx-6600.webp", by: "ASRock",
+      link: "https://www.asrock.com/Graphics-Card/AMD/Radeon%20RX%206600%20Challenger%20D%208GB/index.us.asp" },
+    { part: "RAM", name: "Lexar ARES RGB (Black)", specs: ["16GB (2×8GB)", "DDR4-3200"],
+      img: "assets/setup/ram-lexar-ares-rgb.webp", by: "Lexar",
+      link: "https://www.lexar.com/global/products/Lexar-ARES-RGB-DDR4-Desktop-Memory/" },
+    { part: "Motherboard", name: "GIGABYTE B550M DS3H AC R2", specs: ["Micro-ATX", "Wi-Fi"],
+      img: "assets/setup/motherboard-b550m-ds3h-ac-r2.webp", by: "GIGABYTE",
+      link: "https://www.gigabyte.com/Motherboard/B550M-DS3H-AC-R2" },
+    { part: "Cooler", name: "darkFlash DG240 (White)", specs: ["240mm AIO", "ARGB"],
+      img: "assets/setup/cooler-darkflash-dg240.webp", by: "darkFlash",
+      link: "https://www.darkflash.com/product/dg240-liquid-cpu-cooler" },
+    { part: "Monitor", name: "AOC 24B36X", specs: ["23.8\" IPS", "1080p", "144Hz"],
+      img: "assets/setup/monitor-aoc-24b36x.webp", by: "AOC",
+      link: "https://www.aoc.com/au/monitors/24b36x" },
+    { part: "Keyboard", name: "AULA F75 (Black Grey)", specs: ["75% mechanical", "wireless"],
+      img: "assets/setup/keyboard-aula-f75.webp", by: "AULA / EPOMAKER",
+      link: "https://epomaker.com/products/epomaker-aula-f75" },
+    { part: "Mouse", name: "Logitech G102 LIGHTSYNC", specs: ["8,000 DPI", "RGB"],
+      img: "assets/setup/mouse-logitech-g102.webp", by: "Logitech",
+      link: "https://www.logitechg.com/en-my/shop/p/g102-lightsync-rgb-gaming-mouse" },
+  ],
 
   // ---------- Ch.5 Workshop ----------
   // type shows as the tag. url and image are optional.

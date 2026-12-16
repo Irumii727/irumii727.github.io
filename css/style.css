@@ -1221,7 +1221,8 @@ body.tight-corners .mascot-dock { bottom: 56px; }
 ol.game-grid { list-style: none; padding: 0; margin-top: 18px; align-items: start; }
 .shelf-title { margin: 0; }
 .game-pos { font-size: 0.75rem; font-weight: 700; color: var(--accent); letter-spacing: 0.08em; }
-.game-card.featured { grid-column: span 2; border-color: var(--accent); }
+.game-card.featured { grid-column: span 2; grid-row: span 2; border-color: var(--accent); } /* two rows, so the cards beside it stack up instead of leaving a gap */
+.game-img ~ b { padding-right: 0; } /* the badge sits on the banner, so titles get the full width */
 .game-card.featured b { font-size: 1.5rem; }
 .game-card.featured .game-rank { font-size: 1.9rem; }
 .game-note { margin: 4px 0 0; font-size: 0.9rem; }
@@ -1229,7 +1230,12 @@ ol.game-grid { list-style: none; padding: 0; margin-top: 18px; align-items: star
 .game-facts div { border: 2px solid var(--ink); background: var(--paper); padding: 4px 8px; }
 .game-facts dt { font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .game-facts dd { margin: 0; font-weight: 900; }
-@media (max-width: 560px) { .game-card.featured { grid-column: auto; } }
+/* phones: the maimai card takes the whole row, however many columns fit, so there's never a hole beside it */
+@media (max-width: 640px) {
+  .game-card.featured { grid-column: 1 / -1; grid-row: auto; }
+  .game-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .game-facts dd { overflow-wrap: anywhere; }
+}
 /* the maimai corner (Ch.4): rating meter, stats and an arcade stamp card */
 .corner-link {
   justify-self: start;
@@ -1351,8 +1357,8 @@ ol.game-grid { list-style: none; padding: 0; margin-top: 18px; align-items: star
 .mc-hint { margin: -4px 0 0; }
 .stamp-note { position: absolute; top: 100%; left: 50%; width: max-content; max-width: 160px; translate: -50% 2px; font-size: 0.72rem; font-weight: 700; color: var(--accent); }
 .stamp.aime { margin-bottom: 18px; }
-.maimai-corner:not(.seen) .stamp { opacity: 0; }
-.maimai-corner.seen .stamp { animation: stamp-down 0.38s cubic-bezier(0.5, 0, 0.75, 0) backwards; animation-delay: calc(0.5s + var(--i) * 0.12s); }
+.stamp-card:not(.seen) .stamp { opacity: 0; }
+.stamp-card.seen .stamp { animation: stamp-down 0.38s cubic-bezier(0.5, 0, 0.75, 0) backwards; animation-delay: calc(0.15s + var(--i) * 0.12s); }
 @keyframes stamp-down {
   from { opacity: 0; scale: 1.8; }
   80% { opacity: 1; scale: 0.94; }
@@ -1398,9 +1404,14 @@ ol.game-grid { list-style: none; padding: 0; margin-top: 18px; align-items: star
 
 /* honorary games: a smaller shelf under the Top 10 */
 .honorary { margin-bottom: 28px; }
-.honor-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
-.honor { position: relative; display: grid; gap: 2px; padding: 8px 12px; border: 2px solid var(--ink); border-left: 8px solid var(--ink); background: var(--white); }
-.honor b { font-weight: 900; line-height: 1.25; }
+.honor-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 1100px) { .honor-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.honor { position: relative; display: grid; align-content: start; gap: 2px; padding: 8px 12px; border: 2px solid var(--ink); border-left: 8px solid var(--ink); background: var(--white); }
+.honor b { font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
+/* the game's banner fills the top of the card, edge to edge */
+.honor-img { display: block; width: calc(100% + 24px); max-width: none; height: auto; aspect-ratio: 460 / 215; object-fit: cover; margin: -8px -12px 6px; border-bottom: 2px solid var(--ink); transition: filter 0.25s; }
+.honor.retired .honor-img { filter: grayscale(0.75); }
+.honor.retired:hover .honor-img { filter: none; }
 .honor i { font-style: normal; color: var(--accent); }
 .honor.retired { border-style: dashed; border-left-style: solid; border-left-color: var(--muted); background: var(--paper); }
 .honor-tag {
@@ -1417,10 +1428,44 @@ ol.game-grid { list-style: none; padding: 0; margin-top: 18px; align-items: star
   padding: 0 6px;
   transform: rotate(4deg);
 }
+/* my setup: a photo card per PC part */
+.rig { list-style: none; padding: 0; margin: 14px 0 4px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.rig-part { display: flex; flex-direction: column; border: 3px solid var(--ink); background: var(--white); box-shadow: 4px 4px 0 var(--ink); }
+.rig-photo { display: grid; place-items: center; height: 190px; padding: 16px; background: var(--tone) var(--paper); background-size: var(--tone-size); border-bottom: 3px solid var(--ink); }
+.rig-photo img { width: 100%; height: 158px; object-fit: contain; filter: drop-shadow(3px 4px 0 rgba(17, 17, 17, 0.35)); transition: scale 0.2s cubic-bezier(0.3, 1.4, 0.5, 1), rotate 0.2s; }
+.rig-part:hover .rig-photo img { scale: 1.07; rotate: -2deg; }
+.rig-info { position: relative; display: grid; gap: 3px; padding: 18px 14px 12px; }
+.rig-info b { font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
+.rig-tag {
+  position: absolute;
+  top: -15px;
+  left: 10px;
+  padding: 1px 10px 0;
+  font-family: var(--f-sfx); font-weight: 700; font-synthesis: none;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  color: var(--white);
+  background: var(--accent);
+  border: 3px solid var(--ink);
+  rotate: -3deg;
+}
+.rig + .plain { margin-top: 16px; }
+@media (max-width: 1000px) { .rig { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* phones: picture on the left, text on the right, so the list stays short */
+@media (max-width: 560px) {
+  .rig { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .rig-part { flex-direction: row; }
+  .rig-photo { flex: 0 0 118px; height: auto; min-height: 104px; padding: 8px; border-bottom: 0; border-right: 3px solid var(--ink); }
+  .rig-photo img { height: 88px; }
+  .rig-info { align-content: center; justify-items: start; padding: 10px 12px; }
+  .rig-tag { position: static; font-size: 0.9rem; border-width: 2px; }
+}
 .game-img {
   width: calc(100% + 40px);
+  max-width: none;
+  height: auto;
   margin: -22px -20px 8px;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 460 / 215;
   object-fit: cover;
   border-bottom: 4px solid var(--ink);
 }
