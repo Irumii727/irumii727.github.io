@@ -236,7 +236,10 @@ export function renderMusic() {
 // ---------------- Ch.4 game room ----------------
 export function renderGames() {
   $("#games").innerHTML = `
-    <h3 class="shelf-title sfx-title small"><span class="plate">TOP 10</span> <span class="title-sub">what I'm playing these days</span></h3>
+    <header class="rank-head">
+      <h3 class="rank-title"><span>TOP</span> <span class="rank-ten"><svg viewBox="0 0 160 110" aria-hidden="true"><polygon class="burst-shadow" points="80,2 92,19 108,12 113,25 140,18 128,36 148,40 136,51 164,61 133,66 138,78 122,80 126,98 103,89 95,104 80,92 63,110 57,89 39,94 38,80 11,82 27,66 13,60 24,51 2,38 32,37 26,22 47,25 49,8 68,19"/><polygon points="80,2 92,19 108,12 113,25 140,18 128,36 148,40 136,51 164,61 133,66 138,78 122,80 126,98 103,89 95,104 80,92 63,110 57,89 39,94 38,80 11,82 27,66 13,60 24,51 2,38 32,37 26,22 47,25 49,8 68,19"/></svg><span>10</span></span></h3>
+      <p class="rank-say">what I'm playing these days</p>
+    </header>
     <ol class="game-grid">
       ${SITE.games.map((g, i) => `
         <li class="game-card panel${g.featured ? " featured" : ""}" style="--tilt:${i % 2 ? 1.2 : -1.2}deg">
@@ -327,8 +330,19 @@ function maimaiCorner() {
   return `
     <section class="maimai-corner panel" id="maimai-corner" aria-labelledby="maimai-corner-title">
       <header class="mc-head">
-        <h3 class="sfx-title" id="maimai-corner-title">MAIMAI CORNER</h3>
-        <span class="mc-jp">まいまいコーナー</span>
+        ${/* the cab: a round screen with eight buttons, and two tap notes on their way out to them */""}
+        <svg class="mc-cab" viewBox="0 0 100 100" aria-hidden="true">
+          <defs><pattern id="cab-tone" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.9"/></pattern></defs>
+          <circle class="cab-rim" cx="50" cy="50" r="42"/>
+          <circle class="cab-buttons" cx="50" cy="50" r="42" pathLength="80"/>
+          <circle cx="50" cy="50" r="34" fill="url(#cab-tone)"/>
+          <circle class="cab-note" cx="59.6" cy="26.8" r="7.5"/>
+          <circle class="cab-note" cx="36.6" cy="55.5" r="7.5"/>
+        </svg>
+        <h3 class="mc-title" id="maimai-corner-title" aria-label="maimai corner">
+          <ruby>MAIMAI<rt lang="ja">まいまい</rt></ruby> <ruby>CORNER<rt lang="ja">コーナー</rt></ruby>
+        </h3>
+        <span class="mc-slide" aria-hidden="true"><svg class="mc-star" viewBox="0 0 40 40"><polygon points="20.0,3.0 24.7,13.5 36.2,14.7 27.6,22.5 30.0,33.8 20.0,28.0 10.0,33.8 12.4,22.5 3.8,14.7 15.3,13.5"/></svg></span>
       </header>
 
       <div class="mc-top">

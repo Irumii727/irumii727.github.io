@@ -1246,6 +1246,36 @@ body.tight-corners .mascot-dock { bottom: 56px; }
 .game-card b { font-weight: 900; font-size: 1.15rem; padding-right: 54px; }
 ol.game-grid { list-style: none; padding: 0; margin-top: 18px; align-items: start; }
 .shelf-title { margin: 0; }
+/* TOP 10: "10" in a manga shout burst, the note in a speech bubble */
+.rank-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 30px; margin: 4px 0 30px; }
+.rank-title {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-family: var(--f-title); font-weight: 900; font-synthesis: none;
+  font-size: clamp(2.5rem, 7vw, 3.4rem);
+  line-height: 1;
+}
+.rank-ten { position: relative; isolation: isolate; display: grid; place-items: center; width: 2.75em; height: 1.9em; margin-left: -0.08em; color: var(--white); }
+.rank-ten svg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; }
+.rank-ten polygon { fill: var(--accent); stroke: var(--ink); stroke-width: 5; stroke-linejoin: miter; }
+.rank-ten .burst-shadow { fill: var(--ink); translate: 6px 6px; }
+.rank-say { position: relative; margin: 0; padding: 8px 20px 9px; background: var(--white); border: 3px solid var(--ink); border-radius: 22px; font-weight: 700; line-height: 1.35; }
+/* the bubble's tail, pointing back at the burst */
+.rank-say::before {
+  content: "";
+  position: absolute;
+  left: -19px;
+  top: 50%;
+  width: 21px;
+  height: 18px;
+  translate: 0 -50%;
+  background: no-repeat center / 100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 18'%3E%3Cpath d='M21 1.5 2.5 13 21 14.5' fill='%23fff' stroke='%23111' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+@media (max-width: 600px) {
+  .rank-head { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .rank-say::before { left: 150px; top: -20px; translate: none; rotate: 90deg; }
+}
 .game-pos { font-size: 0.75rem; font-weight: 700; color: var(--accent); letter-spacing: 0.08em; }
 .game-card.featured { grid-column: span 2; grid-row: span 2; border-color: var(--accent); } /* two rows, so the cards beside it stack up instead of leaving a gap */
 .game-img ~ b { padding-right: 0; } /* the badge sits on the banner, so titles get the full width */
@@ -1290,9 +1320,40 @@ ol.game-grid { list-style: none; padding: 0; margin-top: 18px; align-items: star
 .tier-rainbow { --tier: linear-gradient(90deg, #ff4d6d, #ffb84d, #ffe14d, #4dd88a, #4dc3ff, #8a6dff, #e46dff); }
 
 .maimai-corner { margin-bottom: 28px; padding: 22px; border-color: var(--accent); scroll-margin-top: 130px; }
-.mc-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 14px; }
-.mc-head h3 { margin: 0; }
-.mc-jp { font-weight: 900; color: var(--accent); }
+.mc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 24px; }
+.mc-cab { flex: none; width: 84px; height: 84px; }
+.cab-rim { fill: var(--white); stroke: var(--ink); stroke-width: 15; }
+.cab-buttons { fill: none; stroke: var(--white); stroke-width: 6; stroke-dasharray: 5.6 4.4; stroke-dashoffset: -2.2; stroke-linecap: butt; }
+.cab-note { fill: var(--white); stroke: var(--accent); stroke-width: 5.5; }
+.mc-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0.4em;
+  margin: 0;
+  font-family: var(--f-title); font-weight: 900; font-synthesis: none;
+  font-size: clamp(1.7rem, 4.4vw, 2.7rem);
+  line-height: 1.1;
+}
+/* furigana: the reading printed over the word, like in manga */
+.mc-title ruby { display: inline-flex; flex-direction: column-reverse; }
+.mc-title rt { font-family: var(--f-body); font-weight: 900; font-size: 0.85rem; line-height: 1.2; letter-spacing: 0.35em; color: var(--accent); text-align: start; }
+/* a slide: the star runs along the arrows once when the corner comes into view */
+.mc-slide { position: relative; flex: 1 1 120px; height: 40px; margin-right: 8px; align-self: end; }
+.mc-slide::before {
+  content: "";
+  position: absolute;
+  inset: 8px 44px 8px 0;
+  background: round no-repeat left center / 22px 24px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 24'%3E%3Cpath d='M1 1h8l10 11L9 23H1l10-11z' fill='%23e8202a'/%3E%3C/svg%3E");
+}
+.mc-star { position: absolute; right: 0; top: 0; width: 40px; height: 40px; overflow: visible; }
+.mc-star polygon { fill: var(--white); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
+.maimai-corner.seen .mc-star { animation: mc-slide 1.3s cubic-bezier(0.45, 0, 0.3, 1) 0.2s backwards; }
+@keyframes mc-slide { from { right: calc(100% - 40px); rotate: -720deg; } }
+@media (max-width: 640px) {
+  .mc-cab { width: 72px; height: 72px; }
+  .mc-title { flex-direction: column; }
+  .mc-slide { flex-basis: 100%; }
+}
 .mc-top { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 22px; align-items: center; }
 .mc-rating { display: grid; justify-items: start; gap: 2px; }
 .mc-rating small { font-size: 0.72rem; color: var(--muted); }
