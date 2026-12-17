@@ -5,7 +5,7 @@
 // =====================================================================
 
 // maimai numbers, used on the Top 10 card AND in the maimai corner: update them here, once.
-const MAIMAI_RATING = 13554;
+const MAIMAI_RATING = 13572;
 const MAIMAI_PLAYS = 332;
 
 export const SITE = {
@@ -178,7 +178,7 @@ export const SITE = {
     ],
     // album: my maimai photo album (the cab's end-of-song photo). Newest at the end; the site shows newest first.
     //   img: the file name in assets/maimai/album/ (without .webp; a "-sm" thumbnail sits next to it)
-    //   diff: BASIC / ADVANCED / EXPERT / MASTER / Re:MASTER · score: my achievement % · place: 1 or 2 (in the 2-player sync)
+    //   diff: BASIC / ADVANCED / EXPERT / MASTER / Re:MASTER · score: my achievement % · place: 1 or 2 (in the 2-player sync; leave it out for a solo play)
     //   rating: my DX rating shown on the photo
     album: [
       { date: "2026-10-21", song: "RE Aoharu", diff: "MASTER", level: "13+", score: 98.7772, place: 1, rating: 13361, img: "2026-10-21-re-aoharu" },
@@ -191,6 +191,12 @@ export const SITE = {
       { date: "2026-11-27", song: "Cryogenic", diff: "MASTER", level: "13+", score: 93.1428, place: 2, rating: 13542, img: "2026-11-27-cryogenic" },
       { date: "2026-11-28", song: "スカーレット警察のゲットーパトロール24時", diff: "MASTER", level: "13", score: 98.2108, place: 2, rating: 13551, img: "2026-11-28-scarlet" },
       { date: "2026-12-03", song: "殿ッ！？ご乱心！？", diff: "EXPERT", level: "12+", score: 99.6296, place: 1, rating: 13554, img: "2026-12-03-tono" },
+      { date: "2026-12-09", song: "Break The Speakers", diff: "MASTER", level: "14+", score: 92.8959, place: 2, rating: 13558, img: "2026-12-09-break-the-speakers" },
+      { date: "2026-12-09", song: "セカイ", diff: "MASTER", level: "12+", score: 98.5247, place: 1, rating: 13558, img: "2026-12-09-sekai" },
+      { date: "2026-12-09", song: "LEMON MELON COOKIE", diff: "Re:MASTER", level: "13", score: 99.7205, place: 2, rating: 13558, img: "2026-12-09-lemon-melon-cookie" },
+      { date: "2026-12-11", song: "ヤミナベ!!!!", diff: "EXPERT", level: "12+", score: 99.5927, rating: 13559, img: "2026-12-11-yaminabe" },
+      { date: "2026-12-11", song: "エイプリルスター", diff: "MASTER", level: "13", score: 98.6814, place: 1, rating: 13567, img: "2026-12-11-april-star" },
+      { date: "2026-12-11", song: "Transcend Lights", diff: "MASTER", level: "13", score: 91.6767, place: 2, rating: 13572, img: "2026-12-11-transcend-lights" },
     ],
   },
 

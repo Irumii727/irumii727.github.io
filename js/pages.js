@@ -390,7 +390,7 @@ function albumCaption(p) {
     <span class="pol-tags">
       <span class="diff diff-${esc(p.diff.toLowerCase().replace(/[^a-z]/g, ""))}">${esc(p.diff)} ${esc(p.level)}</span>
       <span class="mono pol-score">${p.score.toFixed(4)}% <b>${rankOf(p.score)}</b>${p.fc ? ` <b class="pol-fc">FC</b>` : ""}</span>
-      <span class="place p${p.place}">${p.place === 1 ? "1ST" : "2ND"}</span>
+      <span class="place p${p.place || "solo"}">${p.place ? (p.place === 1 ? "1ST" : "2ND") : "SOLO"}</span>
     </span>
     ${p.rating ? `<span class="mono pol-rating">rating ${p.rating}</span>` : ""}`;
 }
@@ -399,9 +399,11 @@ function photoAlbum() {
   const shots = albumShots();
   if (!shots.length) return "";
   const wins = shots.filter((p) => p.place === 1).length;
+  const losses = shots.filter((p) => p.place === 2).length;
+  const solo = shots.length - wins - losses;
   return `
       <h4 class="sfx-title small mc-album-title">PHOTO ALBUM <span class="muted small">(the cab snaps one after every song)</span></h4>
-      <p class="muted small mc-hint">${shots.length} photos · ${wins} won, ${shots.length - wins} lost in 2-player sync · tap one to see it full size.</p>
+      <p class="muted small mc-hint">${shots.length} photos · ${wins} won, ${losses} lost in 2-player sync${solo ? ` · ${solo} solo` : ""} · tap one to see it full size.</p>
       <ol class="album">
         ${shots.map((p, n) => `
           <li class="polaroid" style="--r:${((n * 53) % 9) - 4}deg">
