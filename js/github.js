@@ -59,7 +59,7 @@ export async function renderGitHub() {
         <div class="score-card"><span>PUSHES</span><b>${pushes}<small>recent</small></b></div>
       </div>
       <p class="combo-msg">${c ? `${c}-day combo! Don't drop it!` : "Combo broken… push a patch to start a new one!"}</p>
-      <h4 class="sfx-title small">RECENT REPOS</h4>
+      <h4 class="sfx-title small"><span class="plate">RECENT REPOS</span></h4>
       <div class="repo-grid">
         ${repos.map((r) => `
           <a class="repo panel" href="${esc(r.html_url)}" target="_blank" rel="noopener">
@@ -68,7 +68,7 @@ export async function renderGitHub() {
             <span class="mono">${esc(r.language || "—")} · ★ ${r.stargazers_count}</span>
           </a>`).join("")}
       </div>
-      <h4 class="sfx-title small">CONTRIBUTION CHART</h4>
+      <h4 class="sfx-title small"><span class="plate">CONTRIBUTION CHART</span></h4>
       <img class="gh-chart" src="https://ghchart.rshah.org/e8202a/${esc(SITE.githubUser)}" alt="GitHub contribution chart" loading="lazy" onerror="this.remove()">
       <p class="muted small">Score = public activity + pushes + repos. The combo counts days in a row with public GitHub activity.</p>`;
   } catch (err) {

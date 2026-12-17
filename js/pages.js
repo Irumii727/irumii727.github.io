@@ -71,8 +71,8 @@ export async function renderProfile() {
       </div>
     </div>
     <div class="profile-side">
-      <div class="panel pad"><h4 class="sfx-title small">LIKES</h4><div class="chips">${SITE.likes.map((l) => `<span class="chip">${esc(l)}</span>`).join("")}</div></div>
-      <div class="panel pad"><h4 class="sfx-title small">FIND ME</h4><div class="chips">${SITE.socials.map((s) => `<a class="chip link" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)} →</a>`).join("")}</div></div>
+      <div class="panel pad"><h4 class="sfx-title small"><span class="plate">LIKES</span></h4><div class="chips">${SITE.likes.map((l) => `<span class="chip">${esc(l)}</span>`).join("")}</div></div>
+      <div class="panel pad"><h4 class="sfx-title small"><span class="plate">FIND ME</span></h4><div class="chips">${SITE.socials.map((s) => `<a class="chip link" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)} →</a>`).join("")}</div></div>
     </div>`;
 
   if (isBirthday()) {
@@ -165,7 +165,7 @@ export function renderMusic() {
   $("#music").innerHTML = `
     <div id="music-deck"></div>
     <div class="guitar panel pad">
-      <h4 class="sfx-title small">PLAYABLE FRETBOARD <span class="muted small">(click or tap the strings)</span></h4>
+      <h4 class="sfx-title small"><span class="plate">PLAYABLE FRETBOARD</span> <span class="title-sub">click or tap the strings</span></h4>
       <div class="fretboard" id="fretboard"></div>
       <div class="guitar-controls">
         <button class="btn" data-chord="Em">Strum Em</button>
@@ -175,11 +175,11 @@ export function renderMusic() {
         <span class="note-sfx" id="note-sfx"></span>
       </div>
       ${covers.length ? `
-      <h4 class="sfx-title small covers-title">MY COVERS <span class="muted small">(old ones, from my IG stories)</span></h4>
+      <h4 class="sfx-title small covers-title"><span class="plate">MY COVERS</span> <span class="title-sub">old ones, from my IG stories</span></h4>
       <ol class="covers">${covers.map(coverCard).join("")}</ol>` : ""}
       ${gear.length || otherClips.length ? `<div class="two-col">
-        ${gear.length ? `<div><h4 class="sfx-title small">MY GEAR</h4><ul class="plain">${gear.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></div>` : ""}
-        ${otherClips.length ? `<div><h4 class="sfx-title small">MY CLIPS</h4><ul class="plain clips">${otherClips.map(clip).join("")}</ul></div>` : ""}
+        ${gear.length ? `<div><h4 class="sfx-title small"><span class="plate">MY GEAR</span></h4><ul class="plain">${gear.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></div>` : ""}
+        ${otherClips.length ? `<div><h4 class="sfx-title small"><span class="plate">MY CLIPS</span></h4><ul class="plain clips">${otherClips.map(clip).join("")}</ul></div>` : ""}
       </div>` : ""}
     </div>`;
   wireCovers($("#music"));
@@ -236,7 +236,7 @@ export function renderMusic() {
 // ---------------- Ch.4 game room ----------------
 export function renderGames() {
   $("#games").innerHTML = `
-    <h3 class="shelf-title sfx-title small">TOP 10 <span class="muted small">(what I'm playing these days)</span></h3>
+    <h3 class="shelf-title sfx-title small"><span class="plate">TOP 10</span> <span class="title-sub">what I'm playing these days</span></h3>
     <ol class="game-grid">
       ${SITE.games.map((g, i) => `
         <li class="game-card panel${g.featured ? " featured" : ""}" style="--tilt:${i % 2 ? 1.2 : -1.2}deg">
@@ -253,7 +253,7 @@ export function renderGames() {
     ${maimaiCorner()}
     ${SITE.honorary?.length ? `
     <section class="panel pad honorary">
-      <h4 class="sfx-title small">STILL INSTALLED <span class="muted small">(honorary games)</span></h4>
+      <h4 class="sfx-title small"><span class="plate">STILL INSTALLED</span> <span class="title-sub">honorary games</span></h4>
       <ul class="honor-list">
         ${SITE.honorary.map((g) => `
           <li class="honor${g.tag ? " retired" : ""}">
@@ -281,7 +281,7 @@ function setupPanel() {
   if (!parts.length && !lines.length) return "";
   return `
     <section class="panel pad setup">
-      <h4 class="sfx-title small">MY SETUP <span class="muted small">(the PC behind all of this)</span></h4>
+      <h4 class="sfx-title small"><span class="plate">MY SETUP</span> <span class="title-sub">the PC behind all of this</span></h4>
       ${parts.length ? `<ul class="rig">
         ${parts.map((p) => `
           <li class="rig-part">
@@ -357,7 +357,7 @@ function maimaiCorner() {
         <div><b>${m.branches.length}</b><span class="mono">branches visited</span></div>
       </div>
 
-      <h4 class="sfx-title small">ARCADE STAMP CARD <span class="muted small">(every branch I've played at)</span></h4>
+      <h4 class="sfx-title small"><span class="plate">ARCADE STAMP CARD</span> <span class="title-sub">every branch I've played at</span></h4>
       ${m.branches.some((b) => b.photo) ? `<p class="muted small mc-hint">Hover or tap a stamp to see it in colour. Mall photos from Wikimedia Commons, credited in the afterword.</p>` : ""}
       <ol class="stamp-card">
         ${m.branches.map((b, i) => `
@@ -402,7 +402,7 @@ function photoAlbum() {
   const losses = shots.filter((p) => p.place === 2).length;
   const solo = shots.length - wins - losses;
   return `
-      <h4 class="sfx-title small mc-album-title">PHOTO ALBUM <span class="muted small">(the cab snaps one after every song)</span></h4>
+      <h4 class="sfx-title small mc-album-title"><span class="plate">PHOTO ALBUM</span> <span class="title-sub">the cab snaps one after every song</span></h4>
       <p class="muted small mc-hint">${shots.length} photos · ${wins} won, ${losses} lost in 2-player sync${solo ? ` · ${solo} solo` : ""} · tap one to see it full size.</p>
       <ol class="album">
         ${shots.map((p, n) => `
@@ -593,7 +593,7 @@ export async function renderCredits() {
 
     <div class="credits-grid">
       <section class="panel pad">
-        <h4 class="sfx-title small">BUILT WITH</h4>
+        <h4 class="sfx-title small"><span class="plate">BUILT WITH</span></h4>
         <ul class="credit-list">
           ${FONTS.map((f) => `<li><b>${link(f.name, `https://fonts.google.com/specimen/${f.name.replace(/ /g, "+")}`)}</b><span>font by ${esc(f.by)}, SIL Open Font License, via Google Fonts</span></li>`).join("")}
           <li><b>${link("AniList API", "https://docs.anilist.co")}</b><span>live anime &amp; manga data</span></li>
@@ -603,7 +603,7 @@ export async function renderCredits() {
         </ul>
       </section>
       <section class="panel pad">
-        <h4 class="sfx-title small">ORIGINAL TO THIS SITE</h4>
+        <h4 class="sfx-title small"><span class="plate">ORIGINAL TO THIS SITE</span></h4>
         <ul class="credit-list">
           <li><b>Inku (the mascot)</b><span>original character drawn in code. © ${esc(me)}</span></li>
           <li><b>Beat, sound effects &amp; guitar sounds</b><span>synthesized live in your browser. © ${esc(me)}</span></li>
@@ -611,23 +611,23 @@ export async function renderCredits() {
         </ul>
       </section>
       <section class="panel pad">
-        <h4 class="sfx-title small">ANIME &amp; MANGA</h4>
+        <h4 class="sfx-title small"><span class="plate">ANIME &amp; MANGA</span></h4>
         <p class="small">Titles, cover art and list data come from <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a>.
         Cover art © its respective studios, publishers and artists.</p>
         <div id="credits-anilist"><p class="muted small">loading titles…</p></div>
       </section>
-      <section class="panel pad"><h4 class="sfx-title small">MUSIC</h4>${music}
-        ${SITE.guitar.clips.some((c) => c.video) ? `<h4 class="sfx-title small">GUITAR COVERS</h4>${covers}` : ""}</section>
-      <section class="panel pad"><h4 class="sfx-title small">GAMES</h4>${games}</section>
-      <section class="panel pad"><h4 class="sfx-title small">WORKSHOP</h4>${work}</section>
-      ${branchPhotos.length ? `<section class="panel pad"><h4 class="sfx-title small">MAIMAI CORNER PHOTOS</h4>
+      <section class="panel pad"><h4 class="sfx-title small"><span class="plate">MUSIC</span></h4>${music}
+        ${SITE.guitar.clips.some((c) => c.video) ? `<h4 class="sfx-title small"><span class="plate">GUITAR COVERS</span></h4>${covers}` : ""}</section>
+      <section class="panel pad"><h4 class="sfx-title small"><span class="plate">GAMES</span></h4>${games}</section>
+      <section class="panel pad"><h4 class="sfx-title small"><span class="plate">WORKSHOP</span></h4>${work}</section>
+      ${branchPhotos.length ? `<section class="panel pad"><h4 class="sfx-title small"><span class="plate">MAIMAI CORNER PHOTOS</span></h4>
         <p class="small">Mall photos from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>,
         resized and shown in black &amp; white ink. Each keeps its original license.</p>${branchPhotos}
         ${SITE.maimai?.album?.length ? `<p class="small"><b>Photo album:</b> my own play photos from the maimai DX cab's photo feature.
         Game screen, characters and frame © SEGA.</p>` : ""}</section>` : ""}
-      ${setupParts().some((p) => p.img && p.by) ? `<section class="panel pad"><h4 class="sfx-title small">MY SETUP PHOTOS</h4>
+      ${setupParts().some((p) => p.img && p.by) ? `<section class="panel pad"><h4 class="sfx-title small"><span class="plate">MY SETUP PHOTOS</span></h4>
         <p class="small">Cut out and resized. Product names and logos belong to their makers; none of them sponsor this site.</p>${partPhotos}</section>` : ""}
-      ${extra.length ? `<section class="panel pad"><h4 class="sfx-title small">OTHER CREDITS</h4>${creditList(extra.map((c) => ({
+      ${extra.length ? `<section class="panel pad"><h4 class="sfx-title small"><span class="plate">OTHER CREDITS</span></h4>${creditList(extra.map((c) => ({
         main: c.what, sub: `© ${c.owner}${c.license ? ` · ${c.license}` : ""}`, subHTML: `© ${link(c.owner, c.url)}${c.license ? ` · ${esc(c.license)}` : ""}`,
       })))}</section>` : ""}
     </div>`;
