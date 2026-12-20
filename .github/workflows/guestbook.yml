@@ -1,0 +1,42 @@
+name: Publish guestbook
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "8,23,38,53 * * * *"
+  push:
+    branches: [main]
+    paths: [scripts/guestbook.mjs, js/guestbook-rules.js, .github/workflows/guestbook.yml]
+  issue_comment:
+    types: [edited, deleted]
+
+permissions:
+  contents: write
+  issues: read
+concurrency: guestbook
+
+jobs:
+  publish:
+    if: github.event_name != 'issue_comment' || github.event.issue.number == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read owner-approved messages
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/guestbook.mjs "$RUNNER_TEMP/guestbook.json"
+      - name: Update the public feed only when messages change
+        run: |
+          if git ls-remote --exit-code --heads origin guestbook; then
+            git fetch --depth=1 origin refs/heads/guestbook
+            git switch -c guestbook FETCH_HEAD
+          else
+            git switch --orphan guestbook
+          fi
+          cp "$RUNNER_TEMP/guestbook.json" guestbook.json
+          git add guestbook.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync approved reader mail"
+          git push origin HEAD:refs/heads/guestbook
