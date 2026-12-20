@@ -1,0 +1,20 @@
+{
+  "updatedAt": "2026-12-20T02:22:21.191Z",
+  "user": {
+    "login": "Irumii727",
+    "public_repos": 1,
+    "followers": 0
+  },
+  "repos": [
+    {
+      "name": "irumii727.github.io",
+      "description": "IRUMII Vol. 2026: my manga-ink rhythm personal site",
+      "language": "JavaScript",
+      "stargazers_count": 0
+    }
+  ],
+  "events": 17,
+  "activeDays": 5,
+  "pushes": 16,
+  "combo": 0
+}
