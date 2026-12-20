@@ -1,0 +1,37 @@
+name: Refresh GitHub high scores
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 * * * *"
+  push:
+    branches: [main]
+    paths: [scripts/github-stats.mjs, .github/workflows/github-stats.yml]
+
+permissions:
+  contents: write
+concurrency: github-stats
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect public profile, repositories and events
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/github-stats.mjs "$RUNNER_TEMP/github-stats.json"
+      - name: Publish the verified snapshot
+        run: |
+          if git ls-remote --exit-code --heads origin github-stats; then
+            git fetch --depth=1 origin refs/heads/github-stats
+            git switch -c github-stats FETCH_HEAD
+          else
+            git switch --orphan github-stats
+          fi
+          cp "$RUNNER_TEMP/github-stats.json" github-stats.json
+          git add github-stats.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh public GitHub high scores"
+          git push origin HEAD:refs/heads/github-stats

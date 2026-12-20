@@ -37,7 +37,7 @@ js/main.js          title screen, rhythm judge, page turns, Konami code
 js/anilist.js       Ch.1 live AniList data
 js/reanime.js       Ch.1 Re:Anime activity and period controls
 js/presence.js      Ch.1–4 live Discord presence via Lanyard
-js/github.js        Ch.7 GitHub scoreboard
+js/github.js        Ch.7 cached GitHub scoreboard
 js/pages.js         Ch.2–6 + bonus chapter
 js/terminal.js      the ~ terminal
 js/mascot.js        Inku
@@ -55,6 +55,12 @@ Chapters 1–4 share one Lanyard connection while visible. Set `discordId` in `j
 Chapter 1 reads the latest 50 public events directly from Re:Anime. Comments and other activity appear in separate lists, refreshed every two minutes while the chapter is open. The watching banner follows the public Re:Anime presence connection and hides when no viewing session is confirmed. Neither comments nor live status are saved in the repository.
 
 The Refresh ReAnime stats workflow reads the public activity page twice a day and writes aggregate counts to the reanime-stats branch. Run it manually from Actions to refresh sooner. Chapter 1 falls back to the bundled snapshot when the branch is unavailable. Run `node scripts/reanime.mjs` with Node 22+ from the site root to refresh that copy. No account cookies or tokens are needed.
+
+## GitHub high scores
+
+The Refresh GitHub high scores workflow runs hourly and can also be started from Actions. It writes a validated public snapshot to the github-stats branch. A failed request leaves the last successful snapshot intact. Chapter 7 and the terminal use the newest available copy from that branch, the visitor’s browser or the bundled file. The update timestamp and combo use Philippine time.
+
+Run `node scripts/github-stats.mjs` from the project root with Node 22+ to update the bundled file. The workflow uses GitHub’s built-in token. Keep all credentials out of browser code.
 
 ## Publish changes
 
