@@ -47,6 +47,8 @@ devlog/             patch notes (markdown)
 
 ## Re:Anime activity
 
+Chapter 1 reads the latest 50 public events directly from Re:Anime. Comments and other activity appear in separate lists, refreshed every two minutes while the chapter is open. The watching banner follows the public Re:Anime presence connection and hides when no viewing session is confirmed. Neither comments nor live status are saved in the repository.
+
 The Refresh ReAnime stats workflow reads the public activity page twice a day and writes aggregate counts to the reanime-stats branch. Run it manually from Actions to refresh sooner. Chapter 1 falls back to the bundled snapshot when the branch is unavailable. Run `node scripts/reanime.mjs` with Node 22+ from the site root to refresh that copy. No account cookies or tokens are needed.
 
 ## Publish changes

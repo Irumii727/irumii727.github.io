@@ -52,6 +52,7 @@ function period(length) {
   return { ...totals, anime: count(range.anime), genres, bars: bars.reverse() };
 }
 const data = {
+  updatedAt: new Date().toISOString(),
   today, level: count(lv.level), streak: count(lv.streakDays), best: count(lv.bestStreak),
   // Re:Anime displays 100 XP per internal point.
   xp: count(lv.xpIntoLevel) * 100, goal: count(lv.xpLevelCost) * 100,

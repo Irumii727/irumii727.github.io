@@ -1,3 +1,4 @@
+import { startReAnimeFeed } from "./reanime-feed.js";
 import { SITE } from "./config.js";
 import { $, esc } from "./util.js";
 
@@ -49,9 +50,10 @@ function profile(data) {
 
 export async function renderReAnime() {
   const box = $("#reanime");
+  startReAnimeFeed();
   let data, length = 30;
   const paint = (next) => {
-    if (data && next.today < data.today) return;
+    if (data && (next.updatedAt || next.today) < (data.updatedAt || data.today)) return;
     const date = new Date(next.today).toLocaleDateString("en-US", {
       timeZone: "UTC", month: "short", day: "numeric", year: "numeric",
     });
