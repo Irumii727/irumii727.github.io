@@ -48,7 +48,7 @@ devlog/             patch notes (markdown)
 
 ## Discord presence
 
-Chapters 1–4 share one Lanyard connection while visible. Set `discordId` in `js/config.js` to the public Discord user ID. Chapter 1 matches ReAnime’s PreMiD activity against the live anime title before displaying the episode. Elapsed time requires a valid start and end, and disappears when playback pauses. The site shows the profile status, Spotify listening sessions, games from the Game Room and `discordGames`, plus Re:Anime and VS Code by name. It does not render custom status, device information or project details. Lanyard’s public API may expose more data than this page displays. No Discord token or presence history is stored.
+Chapters 1–4 share one Lanyard connection while visible. Set `discordId` in `js/config.js` to the public Discord user ID. Chapter 1 matches ReAnime’s PreMiD activity against the live anime title before displaying the episode. Elapsed time requires a valid start and end, and disappears when playback pauses. The site shows the profile status, YouTube Music (PreMiD) and Spotify listening sessions, games from the Game Room and `discordGames`, plus Re:Anime and VS Code by name. Chapters 2 and 3 show the current track and artist, plus a progress bar when playback times are available. The profile links to the music chapter, where visitors can open the track. It does not render custom status, device information or project details. Lanyard’s public API may expose more data than this page displays. No Discord token or presence history is stored.
 
 ## Re:Anime activity
 

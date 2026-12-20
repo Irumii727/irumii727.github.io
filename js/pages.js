@@ -164,7 +164,7 @@ export function renderMusic() {
   const otherClips = SITE.guitar.clips.filter((c) => !c.video);
   const gear = (SITE.guitar.gear || []).filter((g) => !isPlaceholder(g));
   $("#music").innerHTML = `
-    <section id="dc-spotify" aria-label="Spotify via Discord" hidden></section>
+    <section id="dc-music" aria-label="Music via Discord" hidden></section>
     <div id="music-deck"></div>
     <div class="guitar panel pad">
       <h4 class="sfx-title small"><span class="plate">PLAYABLE FRETBOARD</span> <span class="title-sub">click or tap the strings</span></h4>
@@ -613,7 +613,7 @@ export async function renderCredits() {
         <h4 class="sfx-title small"><span class="plate">BUILT WITH</span></h4>
         <ul class="credit-list">
           ${FONTS.map((f) => `<li><b>${link(f.name, `https://fonts.google.com/specimen/${f.name.replace(/ /g, "+")}`)}</b><span>font by ${esc(f.by)}, SIL Open Font License, via Google Fonts</span></li>`).join("")}
-          <li><b>${link("Lanyard", "https://github.com/Phineas/lanyard")}</b><span>live Discord and Spotify presence</span></li>
+          <li><b>${link("Lanyard", "https://github.com/Phineas/lanyard")}</b><span>live Discord presence, including YouTube Music and Spotify</span></li>
           <li><b>${link("AniList API", "https://docs.anilist.co")}</b><span>live anime &amp; manga data</span></li>
           <li><b>${link("GitHub REST API", "https://docs.github.com/rest")}</b><span>High Scores data</span></li>
           <li><b>${link("GitHub Chart API", "https://ghchart.rshah.org")}</b><span>contribution chart image</span></li>

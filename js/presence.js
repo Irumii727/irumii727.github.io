@@ -1,5 +1,5 @@
 // One public Lanyard subscription for the profile, music and game chapters.
-// The browser only renders approved activity names, never raw state or details.
+// Only show selected activity fields from supported apps.
 import { SITE } from "./config.js";
 import { $, $$, esc } from "./util.js";
 import { say } from "./mascot.js";
@@ -79,6 +79,36 @@ function updateEpisodeTime(episode, now) {
   if (position) position.textContent = clock(elapsed) + " / " + clock(episode.end - episode.start);
 }
 
+// YouTube Music's PreMiD activity. Accept playback only, never browsing
+// details or links to an arbitrary site. Keep the cover behind Discord's proxy.
+function youtubeMusic(activities) {
+  const item = activities.find(a => a.application_id === "463151177836658699"
+    && a.type === 2 && a.name === "YouTube Music");
+  if (!item || typeof item.details !== "string" || !item.details.trim()) return;
+  const { assets = {}, timestamps } = item;
+  const paused = assets?.small_text === "Paused";
+  const video = item.details_url?.match(/^https:\/\/music\.youtube\.com\/watch\?v=([\w-]{11})(?:[&#]|$)/)?.[1];
+  if (!paused && assets?.small_text !== "Playing" && !video) return;
+
+  const song = item.details.trim();
+  const artist = typeof item.state === "string" ? item.state.trim() : "";
+  const album = typeof assets?.large_text === "string" ? assets.large_text.trim() : "";
+  const cover = assets?.large_image;
+  const art = /^mp:external\/[\w-]+\/https\/(?:yt\d+\.googleusercontent\.com|lh\d+\.googleusercontent\.com|i\.ytimg\.com|i\d+\.ytimg\.com|yt\d+\.ggpht\.com)\/[\w.=%/-]+$/.test(cover)
+    ? "https://media.discordapp.net/" + cover.slice(3) : null;
+  const url = "https://music.youtube.com/" + (video ? "watch?v=" + video
+    : "search?q=" + encodeURIComponent((song + " " + artist).trim()));
+  const track = { service: "YouTube Music", song, artist, album, art, url, paused };
+  const { start, end } = timestamps || {};
+  const now = Date.now();
+  if (!paused && Number.isFinite(end) && end <= now) return;
+  if (!paused && Number.isFinite(start) && Number.isFinite(end) && start <= now && now < end) {
+    track.start = start;
+    track.end = end;
+  }
+  return track;
+}
+
 function readPresence(data) {
   const user = data?.discord_user;
   const status = data?.discord_status;
@@ -101,14 +131,16 @@ function readPresence(data) {
     };
     if (result.activity.playing) break;
   }
+  const youtube = youtubeMusic(data.activities || []);
   const s = data.spotify;
   if (data.listening_to_spotify && s?.song && /^[a-zA-Z0-9]+$/.test(s.track_id || "")) {
     const { start, end } = s.timestamps || {};
     if (Number.isFinite(start) && Number.isFinite(end) && end > start && end > Date.now()) {
       const art = /^https:\/\/i\.scdn\.co\/image\/[a-z0-9]+$/i.test(s.album_art_url) ? s.album_art_url : null;
-      result.track = { song: s.song, artist: s.artist, art, start, end, url: "https://open.spotify.com/track/" + s.track_id };
+      result.track = { service: "Spotify", song: s.song, artist: s.artist, art, start, end, url: "https://open.spotify.com/track/" + s.track_id };
     }
   }
+  if (youtube && (!youtube.paused || !result.track)) result.track = youtube;
   return result;
 }
 
@@ -119,6 +151,27 @@ const clock = ms => {
   const pad = x => String(x).padStart(2, "0");
   return (n >= 3600 ? Math.floor(n / 3600) + ":" : "") + pad(Math.floor(n / 60) % 60) + ":" + pad(n % 60);
 };
+
+function musicCard(track, compact = false) {
+  const { service, song, artist, album, art, url, start, end, paused } = track;
+  const label = paused ? "Paused · " + service : "Listening on " + service;
+  const subtitle = [artist, !compact && album !== song && album !== artist && album].filter(Boolean).join(" · ");
+  const link = compact ? 'href="#ch3"' : `href="${esc(url)}" target="_blank" rel="noopener noreferrer"`;
+  return `<a class="dc-track ${compact ? "dc-row" : "dc-banner"}" ${link}>
+    <span class="dc-cover" aria-hidden="true">♪${image(art)}</span>
+    <div class="dc-info">
+      <span class="dc-label">
+        <span class="dc-eq${paused ? " paused" : ""}" aria-hidden="true"><i></i><i></i><i></i></span>
+        ${esc(label)} ${compact ? "→" : "↗"}
+      </span>
+      <strong>${esc(song)}</strong>
+      ${subtitle ? `<span class="dc-artist">${esc(subtitle)}</span>` : ""}
+      ${end ? `<div class="dc-progress mono"><span class="dc-position">${clock(Date.now() - start)}</span>
+        <progress aria-label="Song progress" max="${end - start}"></progress>
+        <span>${clock(end - start)}</span></div>` : ""}
+    </div>
+  </a>`;
+}
 
 function profile(p, message) {
   if (!p) return `<span class="dc-label">Discord</span><strong>${message}</strong>`;
@@ -138,8 +191,7 @@ function profile(p, message) {
     <span class="dc-label">${esc(episodeLabel(episode))}</span><strong>${esc(episode.title)}</strong>
     ${episode.end ? '<small id="dc-position-anime" class="mono"></small>' : ""}
   </a>` : ""}
-  ${track ? `<a class="dc-row" href="#ch3"><span class="dc-label">Listening on Spotify ↗</span>
-    <strong>${esc(track.song)}</strong>${esc(track.artist)}</a>` : ""}`;
+  ${track ? musicCard(track, true) : ""}`;
 }
 
 let presence, chapter, tick, reaction, lastLine, lastSpoken = 0;
@@ -155,24 +207,24 @@ function updateTime() {
     updateEpisodeTime(episode, now);
   }
   if (activity?.start) $$("[data-elapsed]").forEach(el => el.textContent = clock(now - activity.start));
-  if (!track) return;
+  if (!track?.end) return;
   if (now >= track.end) {
     delete presence.track;
     paint();
     return;
   }
-  const bar = $("#dc-spotify progress");
-  if (bar) {
+  $$(".dc-track .dc-progress").forEach(row => {
+    const bar = $("progress", row);
     bar.value = Math.max(0, now - track.start);
-    $("#dc-position").textContent = clock(bar.value);
-  }
+    $(".dc-position", row).textContent = clock(bar.value);
+  });
 }
 
 function react(activity, track) {
   clearTimeout(reaction);
   if (!chapter || chapter === "ch1") return;
   let line;
-  if (track && (chapter === "ch3" || !activity)) line = "Irumii's got Spotify on. I'll take the air guitar part!";
+  if (track && !track.paused && (chapter === "ch3" || !activity)) line = `Irumii's got ${track.service} on. I'll take the air guitar part!`;
   else if (activity && chapter !== "ch3" && (chapter !== "ch4" || activity.playing)) {
     line = ({
       valorant: "If I stand still long enough, does that count as holding an angle?",
@@ -198,20 +250,13 @@ function react(activity, track) {
 function paint(message = "Status unavailable") {
   clearInterval(tick);
   const { activity, track, episode } = presence || {};
-  const card = $("#dc-profile"), music = $("#dc-spotify"), game = $("#dc-playing");
+  const card = $("#dc-profile"), music = $("#dc-music"), game = $("#dc-playing");
   if (card) card.innerHTML = profile(presence, message);
   if (music) {
     music.hidden = !track;
-    music.innerHTML = track ? `<a class="dc-banner" href="${track.url}" target="_blank" rel="noopener noreferrer">
-      ${image(track.art)}<div class="dc-info">
-        <span class="dc-label">Listening on Spotify ↗</span>
-        <strong>${esc(track.song)}</strong><span>${esc(track.artist)}</span>
-        <div class="dc-progress mono"><span id="dc-position"></span>
-          <progress aria-label="Song progress" max="${track.end - track.start}"></progress>
-          <span>${clock(track.end - track.start)}</span>
-        </div>
-      </div></a>` : "";
+    music.innerHTML = track ? musicCard(track) : "";
   }
+  $$(".dc-cover img").forEach(img => img.addEventListener("error", () => img.remove(), { once: true }));
   if (game) {
     game.hidden = !activity?.playing;
     game.innerHTML = activity?.playing ? `<div class="dc-banner">
@@ -222,7 +267,7 @@ function paint(message = "Status unavailable") {
     $$("[data-game]").forEach(el => el.classList.toggle("dc-active", el.dataset.game === activity?.game?.title));
   }
   paintEpisode();
-  if (episode?.end || track || activity?.start) {
+  if (episode?.end || track?.end || activity?.start) {
     tick = setInterval(updateTime, 1000);
     updateTime();
   }
