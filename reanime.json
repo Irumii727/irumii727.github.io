@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-20T01:53:05.007Z",
+  "updatedAt": "2026-12-20T14:03:51.763Z",
   "today": "2026-12-20",
   "level": 61,
   "streak": 2,
   "best": 7,
-  "xp": 5700,
+  "xp": 6700,
   "goal": 16600,
   "library": {
     "Watching": 38,
@@ -16,26 +16,26 @@
   },
   "periods": {
     "30": {
-      "secs": 63000,
-      "eps": 44,
+      "secs": 64380,
+      "eps": 45,
       "rew": 5,
       "done": 6,
-      "cmt": 12,
+      "cmt": 13,
       "post": 2,
       "active": 16,
       "anime": 6,
       "genres": [
         {
           "name": "Comedy",
-          "eps": 41
+          "eps": 42
         },
         {
           "name": "Action",
-          "eps": 24
+          "eps": 25
         },
         {
           "name": "Adventure",
-          "eps": 24
+          "eps": 25
         }
       ],
       "bars": [
@@ -68,30 +68,30 @@
         0,
         0,
         1,
-        2
+        3
       ]
     },
     "90": {
-      "secs": 114480,
-      "eps": 80,
+      "secs": 115860,
+      "eps": 81,
       "rew": 5,
       "done": 8,
-      "cmt": 34,
+      "cmt": 35,
       "post": 2,
       "active": 35,
       "anime": 10,
       "genres": [
         {
           "name": "Action",
-          "eps": 59
+          "eps": 60
         },
         {
           "name": "Comedy",
-          "eps": 47
+          "eps": 48
         },
         {
           "name": "Adventure",
-          "eps": 35
+          "eps": 36
         }
       ],
       "bars": [
@@ -124,30 +124,30 @@
         2,
         16,
         0,
-        3
+        4
       ]
     },
     "365": {
-      "secs": 417180,
-      "eps": 284,
+      "secs": 418560,
+      "eps": 285,
       "rew": 5,
       "done": 115,
-      "cmt": 88,
+      "cmt": 89,
       "post": 4,
       "active": 102,
       "anime": 33,
       "genres": [
         {
           "name": "Comedy",
-          "eps": 173
+          "eps": 174
         },
         {
           "name": "Action",
-          "eps": 165
+          "eps": 166
         },
         {
           "name": "Fantasy",
-          "eps": 154
+          "eps": 155
         }
       ],
       "bars": [
@@ -203,7 +203,7 @@
         3,
         11,
         12,
-        15
+        16
       ]
     }
   }
