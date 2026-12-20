@@ -38,6 +38,7 @@ js/anilist.js       Ch.1 live AniList data
 js/reanime.js       Ch.1 Re:Anime activity and period controls
 js/presence.js      Ch.1–4 live Discord presence via Lanyard
 js/github.js        Ch.7 cached GitHub scoreboard
+js/guestbook.js     Ch.8 reader mail and cover dialogue
 js/pages.js         Ch.2–6 + bonus chapter
 js/terminal.js      the ~ terminal
 js/mascot.js        Inku
@@ -61,6 +62,15 @@ The Refresh ReAnime stats workflow reads the public activity page twice a day an
 The Refresh GitHub high scores workflow runs hourly and can also be started from Actions. It writes a validated public snapshot to the github-stats branch. A failed request leaves the last successful snapshot intact. Chapter 7 and the terminal use the newest available copy from that branch, the visitor’s browser or the bundled file. The update timestamp and combo use Philippine time.
 
 Run `node scripts/github-stats.mjs` from the project root with Node 22+ to update the bundled file. The workflow uses GitHub’s built-in token. Keep all credentials out of browser code.
+
+## Guestbook moderation
+
+[Reader mail](https://github.com/Irumii727/irumii727.github.io/issues/1) is a public GitHub thread. Visitors copy their note and post it there with a GitHub account. The draft stays in the page until they copy it. Keep private information out of comments.
+
+- To publish a comment, add a ❤️ reaction from the repository owner's account. Remove your heart to withdraw it. After an edit, review the new text and remove and reapply the heart to approve it again.
+- The **Publish guestbook** workflow checks every 15 minutes and on edits or deletions. To refresh sooner, [run it manually](https://github.com/Irumii727/irumii727.github.io/actions/workflows/guestbook.yml). GitHub scheduling and caching may delay updates.
+- The workflow reads up to 1,000 recent comments and checks the first 100 hearts per comment. It skips hidden comments, bots, links, mentions, repeated text and messages over 140 characters. It keeps up to 24 unique notes, one per account. The public guestbook branch stores approved usernames, messages and dates. Older versions remain in Git history.
+- If moving to another repository, update the thread link in index.html, the feed in js/guestbook.js and the issue number in scripts/guestbook.mjs and the workflow.
 
 ## Publish changes
 

@@ -1,5 +1,11 @@
 [
   {
+    "file": "2026-12-20-reader-mail.md",
+    "version": "v0.10.0",
+    "title": "Reader mail, straight to the cover",
+    "date": "2026-12-20"
+  },
+  {
     "file": "2026-12-08-v0-4-mixtape.md",
     "version": "v0.4.0",
     "title": "Mixtape: a music player that follows you around",

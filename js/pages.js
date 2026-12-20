@@ -20,6 +20,7 @@ export const CHAPTERS = [
   { id: "ch5", no: "5", title: "Workshop", bpm: 110, stars: 3 },
   { id: "ch6", no: "6", title: "Patch Notes", bpm: 90, stars: 2 },
   { id: "ch7", no: "7", title: "High Scores", bpm: 170, stars: 5 },
+  { id: "ch8", no: "8", title: "Guestbook", bpm: 88, stars: 1 },
   { id: "omake", no: "EX", title: "Omake (Bonus Track)", bpm: 999, stars: 6, secret: true },
 ];
 
@@ -524,6 +525,9 @@ export async function renderDevlog() {
 // Built automatically from config.js, so every song, game and project you add gets credited.
 // Panels flow into balanced columns (see .credits-grid): the site's own credits first, top left.
 const FONTS = [
+  { name: "Barlow Condensed", by: "Jeremy Tribby" },
+  { name: "Comic Neue", by: "Craig Rozynski" },
+  { name: "Nunito", by: "Vernon Adams, Jacques Le Bailly and the Nunito authors" },
   { name: "Dela Gothic One", by: "artakana" },
   { name: "Bangers", by: "Vernon Adams" },
   { name: "Zen Kaku Gothic New", by: "Yoshimichi Ohira" },

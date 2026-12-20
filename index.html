@@ -11,7 +11,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=DM+Mono:wght@400;500&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow+Condensed:ital,wght@0,700;1,800&family=Comic+Neue:wght@700&family=DM+Mono:wght@400;500&family=Dela+Gothic+One&family=Nunito:wght@400..1000&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -33,6 +33,10 @@
     <div class="cover">
       <div class="cover-top">
         <span class="vol">VOL. <span id="year">2026</span></span>
+        <button type="button" id="cover-guest" title="Open Chapter 8">
+          <svg viewBox="0 0 24 22" aria-hidden="true"><path d="M2 2H22V16H12L6 20V16H2Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M6 7H18M6 11H15" stroke="currentColor" stroke-width="2"/></svg>
+          Guestbook
+        </button>
         <span class="imprint">@Irumii</span>
       </div>
       <div class="bunting" id="cover-bunting" hidden aria-hidden="true"></div>
@@ -40,6 +44,7 @@
       <p class="cover-sub" id="cover-sub"></p>
       <p class="cover-aside">I did this out of boredom btw during December</p>
       <div class="cover-art">
+        <div id="cover-chat" class="mail-bubble" hidden><b></b><span></span></div>
         <div class="cover-burst" aria-hidden="true"></div>
         <div class="mascot cover-mascot" id="cover-mascot"></div>
         <div class="bday-badge" id="bday-badge" hidden aria-hidden="true"><b>B-DAY!</b><span id="bday-badge-age"></span></div>
@@ -143,6 +148,34 @@
       <section class="page" id="ch5" hidden><div class="head-slot"></div><div id="workshop"></div></section>
       <section class="page" id="ch6" hidden><div class="head-slot"></div><div class="devlog" id="devlog"><p class="loading">loading…</p></div></section>
       <section class="page" id="ch7" hidden><div class="head-slot"></div><div id="gh-board"><p class="loading">loading…</p></div></section>
+      <section class="page" id="ch8" hidden>
+        <div class="head-slot"></div>
+        <div class="mail-grid">
+          <section class="mail-paper panel" aria-labelledby="mail-title">
+            <h3 id="mail-title">Sign the guestbook</h3>
+            <label for="mail-draft">Your message</label>
+            <textarea id="mail-draft" rows="4" maxlength="320" aria-describedby="mail-counter mail-help"
+              placeholder="Hey Irumii! You should listen to…" spellcheck="true"></textarea>
+            <div class="mail-meta mono"><span>Plain text · No links or tags</span><span id="mail-counter"></span></div>
+            <div class="mail-actions">
+              <button id="mail-copy" type="button" disabled>1. Copy note</button>
+              <a href="https://github.com/Irumii727/irumii727.github.io/issues/1#issuecomment-new" target="_blank" rel="noopener noreferrer">2. Open GitHub ↗</a>
+            </div>
+            <div id="mail-help" role="status"></div>
+            <p>Paste your note as a comment using your GitHub account. Comments are public on GitHub immediately. After Irumii approves yours, your username and note can appear here and on the cover.</p>
+          </section>
+          <section class="mail-wall" aria-labelledby="mail-heading">
+            <h3 class="sfx-title small" id="mail-heading"><span class="plate">Reader mail</span><span class="mono" id="mail-count"></span></h3>
+            <div class="mail-welcome panel">
+              <div id="mail-inku" class="mascot" aria-hidden="true"></div>
+              <div class="mail-bubble"><b>Inku</b>What’s on repeat in your headphones? Leave me a song or just say hi!</div>
+            </div>
+            <p id="mail-status" role="status">Checking the mailbox…</p>
+            <button class="btn" id="mail-retry" type="button" hidden>Try again</button>
+            <ol id="mail-list"></ol>
+          </section>
+        </div>
+      </section>
       <section class="page" id="omake" hidden><div class="head-slot"></div><div id="omake-body"></div></section>
 
       <!-- Credits (afterword) -->
@@ -157,7 +190,7 @@
 
       <!-- the footer is printed on the sheet too, so the paper runs to the bottom of the page -->
       <footer class="footer mono">
-        drawn in ink &amp; JavaScript · vibe-coded by Irumii · press <kbd>~</kbd> · <a href="#credits">credits</a>
+        drawn in ink &amp; JavaScript · vibe-coded by Irumii · press <kbd>~</kbd> · <a href="#ch8">guestbook</a> · <a href="#credits">credits</a>
       </footer>
       <!-- the sheet's own bottom corners: they sit at the end of the page, grab one to turn it -->
       <span class="sheet-corner prev" aria-hidden="true"></span>

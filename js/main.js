@@ -1,6 +1,7 @@
 // =====================================================================
 //  IRUMII — main: title screen, rhythm judge, page turns, secrets.
 // =====================================================================
+import { initGuestbook, coverMail, quietCover } from "./guestbook.js";
 import { initPresence } from "./presence.js";
 import { SITE } from "./config.js";
 import { $, $$ } from "./util.js";
@@ -71,6 +72,7 @@ function primeAudio() {
 }
 
 function judge() {
+  coverMail(5500);
   primeAudio();
   const { dt } = nearestBeat();
   const off = Math.abs(dt);
@@ -90,6 +92,7 @@ function start() {
   if (isStuck()) return stuckPress();
   if (started) return;
   started = true;
+  quietCover();
   primeAudio();
   sfx.page();
   unlock("start");
@@ -99,7 +102,7 @@ function start() {
     $("#app").hidden = false;
     $("#mascot-dock").hidden = false;
     route(true);
-    if (!welcomed) {
+    if (!welcomed && currentId !== "ch8") {
       welcomed = true;
       if (isBirthday()) {
         confettiRain();
@@ -138,8 +141,13 @@ function backToCover() {
 $(".logo").addEventListener("click", (e) => { e.preventDefault(); backToCover(); });
 
 $("#press-start").addEventListener("click", start);
+$("#cover-guest").addEventListener("click", () => {
+  if (isStuck()) return;
+  history.replaceState(null, "", "#ch8");
+  start();
+});
 $("#title").addEventListener("pointerdown", (e) => {
-  if (!e.target.closest("#press-start")) judge();
+  if (!e.target.closest("button")) judge();
 });
 
 // ---------------- chapters & routing ----------------
@@ -153,6 +161,7 @@ const RENDER = {
   ch5: renderWorkshop,
   ch6: () => renderDevlog().then(() => unlock("reader")),
   ch7: renderGitHub,
+  ch8: () => {}, // The guestbook is mounted at boot for the cover.
   omake: renderOmake,
   credits: renderCredits,
 };
@@ -166,7 +175,7 @@ function buildNav() {
   $("#chapnav").innerHTML =
     `<a href="#toc" data-id="toc">Contents</a>` +
     CHAPTERS.filter((c) => !c.secret || has("konami"))
-      .map((c) => `<a href="#${c.id}" data-id="${c.id}" title="${c.title}">Ch.${c.no}</a>`).join("") +
+      .map((c) => `<a href="#${c.id}" data-id="${c.id}" title="${c.title}">${c.id === "ch8" ? "Guestbook" : "Ch." + c.no}</a>`).join("") +
     `<a href="#credits" data-id="credits" class="nav-credits">Credits</a>`;
 }
 buildNav();
@@ -216,7 +225,7 @@ function settle(id, state) {
   if (id.startsWith("ch")) {
     visited.add(id);
     localStorage.setItem("irumii-visited", JSON.stringify([...visited]));
-    if (visited.size >= 7) unlock("explorer");
+    if (CHAPTERS.every(c => c.secret || visited.has(c.id))) unlock("explorer");
   }
   if (wantedId() !== id) route(); // the reader clicked somewhere else mid-turn
 }
@@ -503,6 +512,7 @@ document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeSecret();
       return; // let Enter/Tab work on the secret page's own buttons
     }
+    if (e.target === $("#cover-guest") && (e.key === "Enter" || e.code === "Space")) return;
     if (!e.repeat) coverKey(e.key.length === 1 ? e.key.toLowerCase() : e.key);
     if (e.key.startsWith("Arrow")) e.preventDefault();
     if (e.key === "Enter") start();
@@ -535,6 +545,7 @@ function konami() {
 // ---------------- boot ----------------
 initTerminal();
 initPresence();
+initGuestbook();
 $("#year").textContent = new Date().getFullYear();
 $("#cover-sub").textContent = SITE.tagline;
 
