@@ -53,7 +53,7 @@ export const SITE = {
     { label: "Instagram", url: "https://www.instagram.com/irumiich/" },
     { label: "Facebook", url: "https://www.facebook.com/CGPT25" },
     { label: "Steam", url: "https://steamcommunity.com/id/irumiich/" },
-    { label: "Re:ANIME", url: "https://reanime.to/@Irumii" },
+    { label: "Re:ANIME", url: "https://reanime.cz/@Irumii/activity" },
   ],
 
   // ---------- Ch.3 Music & Guitar ----------

@@ -763,6 +763,70 @@ body.tight-corners .mascot-dock { bottom: 56px; }
 .airing { font-family: var(--f-mono); font-size: 0.75rem; color: var(--white); background: var(--accent); align-self: start; padding: 0 6px; }
 .updated { font-family: var(--f-mono); font-size: 0.72rem; color: var(--muted); }
 
+/* Re:Anime activity, independent of the AniList lifetime totals below. */
+.ra { margin-top: 36px; }
+.ra + .strip { margin-top: 22px; }
+.ra-head, .ra-controls, .ra-genres, .ra-library {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px;
+}
+.ra-head { margin-bottom: 18px; gap: 14px 20px; }
+.ra-head .sfx-title { margin: 0; }
+.ra-head a { text-underline-offset: 3px; }
+.ra-head a:hover { color: var(--accent); }
+.ra-head time, .ra-caption { font: 0.78rem var(--f-mono); color: var(--muted); }
+.ra-controls { gap: 0; margin-left: auto; border: 2px solid var(--ink); }
+.ra-controls button {
+  background: var(--white); border: 0; padding: 7px 14px;
+  font: 500 0.84rem var(--f-mono); min-height: 38px;
+}
+.ra-controls button + button { border-left: 2px solid var(--ink); }
+.ra-controls button[aria-pressed="false"]:hover { background: var(--paper); }
+.ra-controls [aria-pressed="true"] {
+  color: var(--white); background: var(--ink); box-shadow: inset 0 -4px var(--accent);
+}
+.ra-grid { display: grid; grid-template-columns: 26% 1fr; gap: 24px; }
+.ra-profile { display: grid; align-content: start; gap: 12px; }
+.ra-level { font-size: 0.9rem; font-weight: 700; }
+.ra-level .mono { font-family: var(--f-mono); font-size: 0.78rem; margin-bottom: 5px; }
+.ra-level .life-big b { font-size: 2.8rem; }
+.ra-track { margin: 12px 0 5px; background: #555; height: 7px; }
+.ra-track i { display: block; height: 100%; background: var(--accent); }
+.ra-library, .ra-genres { font-size: 0.84rem; gap: 3px 13px; }
+.ra-library strong { width: 100%; font: 1.22rem var(--f-sfx); letter-spacing: 0.05em; }
+.ra-library b, .ra-genres b { font-family: var(--f-mono); }
+.ra-period { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ra-metrics { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; gap: 12px 8px; }
+.ra-metrics div { padding-left: 10px; border-left: 3px solid var(--ink); }
+.ra-metrics div:first-child { border-color: var(--accent); }
+.ra-metrics dt { font: 0.78rem var(--f-mono); color: var(--muted); }
+.ra-metrics dd { margin: 3px 0 0; font: clamp(1.1rem, 2vw, 1.55rem)/1.15 var(--f-title); }
+.ra-trend { margin-top: auto; }
+.ra-plot {
+  display: flex; align-items: end; gap: 0.55%; height: 64px;
+  background: repeating-linear-gradient(to top, #1112 0 1px, transparent 1px 16px);
+}
+.ra-plot i { flex: 1; min-height: 2px; background: var(--ink); }
+.ra-plot i:last-child, .ra-plot i:hover { background: var(--accent); }
+.ra-caption { margin-top: 5px; }
+.ra-genres { border-top: 2px dashed #1113; padding-top: 8px; color: var(--muted); }
+.ra-genres span { color: var(--ink); font-weight: 700; }
+@media (max-width: 900px) {
+  .ra-grid { grid-template-columns: 1fr; gap: 18px; }
+  .ra-profile { grid-template-columns: 1fr 1fr; align-items: center; }
+  .ra-library { align-content: center; }
+}
+@media (max-width: 620px) {
+  .ra.pad { padding: 14px; }
+  .ra-profile { grid-template-columns: 1fr; }
+  .ra-controls { width: 100%; flex-wrap: nowrap; }
+  .ra-controls button { padding: 6px 2px; flex: 1; font-size: 0.76rem; }
+  .ra-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ra-metrics div { padding-left: 6px; }
+  .ra-metrics dd { font-size: clamp(0.85rem, 4.2vw, 1.25rem); }
+  .ra-metrics dt { font-size: 0.72rem; }
+  .ra-genres { font-size: 0.8rem; }
+}
+
 .strip {
   display: grid;
   grid-template-columns: 1fr 1.15fr;

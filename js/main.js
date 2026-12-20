@@ -6,6 +6,7 @@ import { $, $$ } from "./util.js";
 import { onBeat, nearestBeat, secondsPerBeat, beatTime, now as beatNow, setSound, isSoundOn, soundPreferred, sfx, audio } from "./beat.js";
 import { mountMascot, bob, jump, say, setSecret, setBirthday, POKES } from "./mascot.js";
 import { unlock, has, renderList, toast } from "./achievements.js";
+import { renderReAnime } from "./reanime.js";
 import { renderAniList } from "./anilist.js";
 import { renderGitHub } from "./github.js";
 import { CHAPTERS, chapterHead, renderTOC, renderProfile, renderMusic, renderGames, renderWorkshop, renderDevlog, renderOmake, renderCredits } from "./pages.js";
@@ -144,7 +145,7 @@ $("#title").addEventListener("pointerdown", (e) => {
 const rendered = new Set();
 const RENDER = {
   toc: () => renderTOC(has("konami")),
-  ch1: renderAniList,
+  ch1: () => { renderAniList(); renderReAnime(); },
   ch2: renderProfile,
   ch3: renderMusic,
   ch4: renderGames,

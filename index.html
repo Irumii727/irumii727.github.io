@@ -83,7 +83,7 @@
         <ol class="toc" id="toc-list"></ol>
       </section>
 
-      <!-- Ch.1 AniList (the star) -->
+      <!-- Ch.1 AniList + Re:Anime -->
       <section class="page" id="ch1" hidden>
         <div class="head-slot"></div>
         <div class="spread">
@@ -96,8 +96,25 @@
             <div class="media-grid" id="al-manga"><p class="loading">loading…</p></div>
           </div>
         </div>
+        <section class="panel pad ra" id="reanime" aria-labelledby="ra-title">
+          <div class="ra-head">
+            <h3 class="sfx-title small" id="ra-title"><span class="plate">RE:ANIME</span>
+              <a class="title-sub" href="https://reanime.cz/@Irumii/activity" target="_blank" rel="noopener">@Irumii ↗</a>
+            </h3>
+            <time class="mono">Loading stats…</time>
+            <div class="ra-controls" role="group" aria-label="Re:Anime time range" hidden>
+              <button type="button" data-days="30" aria-pressed="true">30 days</button>
+              <button type="button" data-days="90" aria-pressed="false">90 days</button>
+              <button type="button" data-days="365" aria-pressed="false">1 year</button>
+            </div>
+          </div>
+          <div class="ra-grid" hidden>
+            <div class="ra-profile"></div>
+            <div class="ra-period" aria-live="polite"></div>
+          </div>
+        </section>
         <div class="strip">
-          <div class="panel pad strip-stats"><h4 class="sfx-title small"><span class="plate">LIFETIME</span></h4><div class="life" id="al-stats"></div></div>
+          <div class="panel pad strip-stats"><h4 class="sfx-title small"><span class="plate">ANILIST LIFETIME</span></h4><div class="life" id="al-stats"></div></div>
           <div class="panel pad strip-genres"><h4 class="sfx-title small"><span class="plate">TOP GENRES</span></h4><ol class="genre-bars" id="al-genres"></ol></div>
           <div class="panel pad strip-activity">
             <h4 class="sfx-title small"><span class="plate">RECENT ACTIVITY</span></h4>

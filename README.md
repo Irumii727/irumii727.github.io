@@ -35,6 +35,7 @@ index.html          page shell (title screen, chapters, terminal)
 css/style.css       the whole manga-ink look
 js/main.js          title screen, rhythm judge, page turns, Konami code
 js/anilist.js       Ch.1 live AniList data
+js/reanime.js       Ch.1 Re:Anime activity and period controls
 js/github.js        Ch.7 GitHub scoreboard
 js/pages.js         Ch.2–6 + bonus chapter
 js/terminal.js      the ~ terminal
@@ -43,6 +44,10 @@ js/beat.js          the beat clock + all synthesized sounds
 js/achievements.js  achievements + toasts
 devlog/             patch notes (markdown)
 ```
+
+## Re:Anime activity
+
+The Refresh ReAnime stats workflow reads the public activity page twice a day and writes aggregate counts to the reanime-stats branch. Run it manually from Actions to refresh sooner. Chapter 1 falls back to the bundled snapshot when the branch is unavailable. Run `node scripts/reanime.mjs` with Node 22+ from the site root to refresh that copy. No account cookies or tokens are needed.
 
 ## Publish changes
 
