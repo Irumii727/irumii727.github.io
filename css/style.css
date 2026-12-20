@@ -1059,6 +1059,66 @@ body.tight-corners .mascot-dock { bottom: 56px; }
 /* =====================================================================
    CH.2 PROFILE
    ===================================================================== */
+/* Episode timing comes from Discord only when both playback timestamps exist. */
+.ra-live .ra-info { flex: 1; min-width: 0; }
+.ra-live .ra-playback { max-width: 560px; margin-top: 9px; }
+.ra-playback progress { appearance: none; border: 0; background: #ffffff42; height: 6px; }
+.ra-playback progress::-webkit-progress-bar { background: transparent; }
+.ra-playback progress::-webkit-progress-value { background: var(--accent); }
+.ra-playback progress::-moz-progress-bar { background: var(--accent); }
+.dc-episode small { display: block; font-size: .76rem; margin-top: 4px; }
+@media (max-width: 560px) {
+  .ra-live .ra-on { font-size: .92rem; letter-spacing: .04em; }
+  .ra-live .ra-on::before { flex: none; }
+}
+
+/* Live Discord presence. Only the profile card stays visible while offline. */
+.dc-card, .dc-banner {
+  display: block; min-width: 0; color: var(--white); background: var(--ink);
+  padding: 16px 18px; box-shadow: 5px 5px var(--accent); overflow-wrap: anywhere;
+}
+.dc-card { position: relative; isolation: isolate; }
+.dc-card::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1;
+  background: radial-gradient(var(--accent) 1px, transparent 1.4px) 0 0 / 7px 7px;
+  mask-image: linear-gradient(105deg, transparent 54%, #0009);
+}
+.dc-user, .dc-banner { display: flex; gap: 15px; align-items: center; }
+.dc-user > div, .dc-info { min-width: 0; flex: 1; }
+.dc-user img { width: 64px; height: 64px; border: 3px solid var(--white); transform: rotate(-4deg); }
+.dc-label { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px;
+  font: 1.15rem/1.15 var(--f-sfx); letter-spacing: 0.07em; }
+.dc-card strong, .dc-banner strong { display: block; line-height: 1.3; font-size: 1.15rem; font-weight: 900; margin-top: 3px; }
+.dc-status { display: flex; gap: 7px; align-items: center; margin-top: 4px; font-size: 0.78rem; }
+.dc-status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #aaa; }
+.dc-status[data-status="online"]::before { background: #58df9a; }
+.dc-status[data-status="idle"]::before { background: #ffcc54; }
+.dc-status[data-status="dnd"]::before { background: #ff555e; }
+.dc-row { display: block; padding-top: 11px; margin-top: 12px; border-top: 1px dashed #fff7; text-decoration: none; }
+.dc-clock { font-size: 0.8rem; letter-spacing: 0; color: var(--ink); background: var(--paper); padding: 2px 6px; }
+.dc-banner { text-decoration: none; gap: 20px; }
+.dc-banner img { width: 90px; aspect-ratio: 1; object-fit: cover; border: 2px solid var(--white); }
+.dc-banner strong { font-size: clamp(1.05rem, 2vw, 1.45rem); }
+a.dc-banner:hover strong, a.dc-row:hover strong { text-decoration: underline var(--accent) 2px; }
+#dc-spotify { grid-column: 1 / -1; min-width: 0; }
+.dc-progress { display: flex; align-items: center; gap: 10px; font-size: 0.75rem; margin-top: 6px; }
+.dc-progress progress { flex: 1; min-width: 0; height: 9px; accent-color: var(--accent); }
+#dc-playing { margin-bottom: 32px; }
+#dc-playing img { width: min(30%, 170px); aspect-ratio: 460 / 215; }
+#games .dc-active { border-color: var(--accent); box-shadow: 6px 6px var(--ink); }
+#games .dc-active::before {
+  content: "Playing now"; position: absolute; left: -7px; top: -13px;
+  font: 1.1rem var(--f-sfx); letter-spacing: 0.06em; background: var(--ink);
+  color: var(--white); padding: 4px 10px; box-shadow: 3px 3px var(--accent);
+  transform: rotate(-4deg); z-index: 1;
+}
+@media (max-width: 560px) {
+  .dc-banner { gap: 12px; padding: 14px 12px; }
+  .dc-banner img { width: 56px; }
+  .dc-progress { gap: 5px; font-size: 0.7rem; }
+  .dc-label { font-size: 1rem; }
+}
+
 .profile { display: grid; grid-template-columns: 2fr 1fr; gap: 26px; align-items: start; }
 .profile-card { display: flex; gap: 24px; padding: 22px; }
 .avatar-frame {

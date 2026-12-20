@@ -71,6 +71,7 @@ export async function renderProfile() {
       </div>
     </div>
     <div class="profile-side">
+      <section id="dc-profile" class="dc-card" aria-label="Discord presence"></section>
       <div class="panel pad"><h4 class="sfx-title small"><span class="plate">LIKES</span></h4><div class="chips">${SITE.likes.map((l) => `<span class="chip">${esc(l)}</span>`).join("")}</div></div>
       <div class="panel pad"><h4 class="sfx-title small"><span class="plate">FIND ME</span></h4><div class="chips">${SITE.socials.map((s) => `<a class="chip link" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)} →</a>`).join("")}</div></div>
     </div>`;
@@ -163,6 +164,7 @@ export function renderMusic() {
   const otherClips = SITE.guitar.clips.filter((c) => !c.video);
   const gear = (SITE.guitar.gear || []).filter((g) => !isPlaceholder(g));
   $("#music").innerHTML = `
+    <section id="dc-spotify" aria-label="Spotify via Discord" hidden></section>
     <div id="music-deck"></div>
     <div class="guitar panel pad">
       <h4 class="sfx-title small"><span class="plate">PLAYABLE FRETBOARD</span> <span class="title-sub">click or tap the strings</span></h4>
@@ -236,13 +238,14 @@ export function renderMusic() {
 // ---------------- Ch.4 game room ----------------
 export function renderGames() {
   $("#games").innerHTML = `
+    <section id="dc-playing" aria-label="Now playing via Discord" hidden></section>
     <header class="rank-head">
       <h3 class="rank-title"><span>TOP</span> <span class="rank-ten"><svg viewBox="0 0 160 110" aria-hidden="true"><polygon class="burst-shadow" points="80,2 92,19 108,12 113,25 140,18 128,36 148,40 136,51 164,61 133,66 138,78 122,80 126,98 103,89 95,104 80,92 63,110 57,89 39,94 38,80 11,82 27,66 13,60 24,51 2,38 32,37 26,22 47,25 49,8 68,19"/><polygon points="80,2 92,19 108,12 113,25 140,18 128,36 148,40 136,51 164,61 133,66 138,78 122,80 126,98 103,89 95,104 80,92 63,110 57,89 39,94 38,80 11,82 27,66 13,60 24,51 2,38 32,37 26,22 47,25 49,8 68,19"/></svg><span>10</span></span></h3>
       <p class="rank-say">what I'm playing these days</p>
     </header>
     <ol class="game-grid">
       ${SITE.games.map((g, i) => `
-        <li class="game-card panel${g.featured ? " featured" : ""}" style="--tilt:${i % 2 ? 1.2 : -1.2}deg">
+        <li data-game="${esc(g.title)}" class="game-card panel${g.featured ? " featured" : ""}" style="--tilt:${i % 2 ? 1.2 : -1.2}deg">
           ${g.image ? `<img class="game-img" src="${esc(g.image)}" alt="" width="460" height="215" loading="lazy" decoding="async">` : ""}
           ${g.rank && g.rank !== "—" ? `<span class="game-rank"><small>${esc(g.rankLabel || "MY RANK")}</small>${esc(g.rank)}</span>` : ""}
           <span class="game-pos mono">No.${i + 1}</span>
@@ -259,7 +262,7 @@ export function renderGames() {
       <h4 class="sfx-title small"><span class="plate">STILL INSTALLED</span> <span class="title-sub">honorary games</span></h4>
       <ul class="honor-list">
         ${SITE.honorary.map((g) => `
-          <li class="honor${g.tag ? " retired" : ""}">
+          <li data-game="${esc(g.title)}" class="honor${g.tag ? " retired" : ""}">
             ${g.image ? `<img class="honor-img" src="${esc(g.image)}" alt="" width="460" height="215" loading="lazy" decoding="async">` : ""}
             <b>${esc(g.title)}</b>
             <span class="mono small">${esc(g.genre || "")}${g.note ? ` · <i>${esc(g.note)}</i>` : ""}</span>
@@ -610,6 +613,7 @@ export async function renderCredits() {
         <h4 class="sfx-title small"><span class="plate">BUILT WITH</span></h4>
         <ul class="credit-list">
           ${FONTS.map((f) => `<li><b>${link(f.name, `https://fonts.google.com/specimen/${f.name.replace(/ /g, "+")}`)}</b><span>font by ${esc(f.by)}, SIL Open Font License, via Google Fonts</span></li>`).join("")}
+          <li><b>${link("Lanyard", "https://github.com/Phineas/lanyard")}</b><span>live Discord and Spotify presence</span></li>
           <li><b>${link("AniList API", "https://docs.anilist.co")}</b><span>live anime &amp; manga data</span></li>
           <li><b>${link("GitHub REST API", "https://docs.github.com/rest")}</b><span>High Scores data</span></li>
           <li><b>${link("GitHub Chart API", "https://ghchart.rshah.org")}</b><span>contribution chart image</span></li>

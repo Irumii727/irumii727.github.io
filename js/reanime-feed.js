@@ -1,4 +1,5 @@
 // Public Re:Anime events and presence are independent of the twice-daily totals.
+import { setAnimeRoom } from "./presence.js";
 import { $, ago, esc } from "./util.js";
 
 const origin = "https://reanime.cz";
@@ -78,6 +79,7 @@ function watchPresence() {
   let socket, deadline, retry, check, current;
   function clear() {
     current = null;
+    setAnimeRoom(null);
     banner.hidden = true;
     banner.replaceChildren();
   }
@@ -93,8 +95,13 @@ function watchPresence() {
       if (!title) throw new Error("No title");
       banner.href = origin + "/anime/" + slug;
       banner.innerHTML = `${cover(meta.cover_image?.large)}
-        <span><span class="ra-on">Watching now · Re:Anime</span><strong>${esc(title)}</strong></span>
+        <span class="ra-info"><span class="ra-on">Watching now · Re:Anime</span><strong>${esc(title)}</strong>
+          <span class="ra-playback dc-progress mono" aria-live="off" hidden>
+            <span class="ra-position"></span><progress aria-label="Episode progress"></progress><span class="ra-duration"></span>
+          </span>
+        </span>
         <span aria-hidden="true">↗</span>`;
+      setAnimeRoom({ slug, titles: Object.values(meta.title).filter(t => typeof t === "string" && t) });
       banner.hidden = false;
     } catch { if (slug === current) clear(); }
   }

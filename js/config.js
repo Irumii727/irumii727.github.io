@@ -11,6 +11,12 @@ const MAIMAI_PLAYS = 332;
 export const SITE = {
   name: "Irumii",
   tagline: "anime · manga · guitar · games · vibe-code",
+  discordId: "851462743064051712",
+  // Games outside the two Game Room lists that may appear in Discord presence.
+  discordGames: ["Minecraft", "Minecraft: Java Edition", "Counter-Strike 2", "Terraria",
+    "Genshin Impact", "Honkai: Star Rail", "Dead by Daylight", "TEKKEN 8",
+    "Marvel Rivals", "Muse Dash", "Hell Let Loose", "Rainbow Six Siege", "Persona 5 Royal",
+    "Dying Light", "Hogwarts Legacy", "Ghostrunner", "Ghostrunner 2", "Umamusume: Pretty Derby"],
   githubUser: "Irumii727",
   anilistUser: "IrumiiCh",
   // AniList titles marked 18+ are hidden from the public site. Set to true to show them.

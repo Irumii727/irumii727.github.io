@@ -1,6 +1,7 @@
 // =====================================================================
 //  IRUMII — main: title screen, rhythm judge, page turns, secrets.
 // =====================================================================
+import { initPresence } from "./presence.js";
 import { SITE } from "./config.js";
 import { $, $$ } from "./util.js";
 import { onBeat, nearestBeat, secondsPerBeat, beatTime, now as beatNow, setSound, isSoundOn, soundPreferred, sfx, audio } from "./beat.js";
@@ -533,6 +534,7 @@ function konami() {
 
 // ---------------- boot ----------------
 initTerminal();
+initPresence();
 $("#year").textContent = new Date().getFullYear();
 $("#cover-sub").textContent = SITE.tagline;
 
