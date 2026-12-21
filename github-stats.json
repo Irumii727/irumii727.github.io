@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T20:15:25.024Z",
+  "updatedAt": "2026-12-21T21:16:54.948Z",
   "user": {
     "login": "Irumii727",
     "public_repos": 2,
@@ -7,20 +7,20 @@
   },
   "repos": [
     {
-      "name": "irumii727.github.io",
-      "description": "IRUMII Vol. 2026: my manga-ink rhythm personal site",
-      "language": "JavaScript",
-      "stargazers_count": 0
-    },
-    {
       "name": "SolWatch",
       "description": "A Windows companion for Sol's RNG with rare biome alerts, merchant detection, biome history and concert scenes.",
       "language": "C#",
       "stargazers_count": 0
+    },
+    {
+      "name": "irumii727.github.io",
+      "description": "IRUMII Vol. 2026: my manga-ink rhythm personal site",
+      "language": "JavaScript",
+      "stargazers_count": 0
     }
   ],
-  "events": 24,
-  "activeDays": 7,
-  "pushes": 21,
-  "combo": 2
+  "events": 26,
+  "activeDays": 8,
+  "pushes": 22,
+  "combo": 3
 }
