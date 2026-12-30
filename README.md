@@ -68,14 +68,12 @@ The Refresh GitHub high scores workflow runs hourly and can also be started from
 
 Run `node scripts/github-stats.mjs` from the project root with Node 22+ to update the bundled file. The workflow uses GitHub’s built-in token. Keep all credentials out of browser code.
 
-## Guestbook moderation
+## Guestbook
 
-[Reader mail](https://github.com/Irumii727/irumii727.github.io/issues/1) is a public GitHub thread. Visitors copy their note and post it there with a GitHub account. The draft stays in the page until they copy it. Keep private information out of comments.
+Visitors sign with a name and a note, no account needed. Notes go to a private Google Sheet through a small Google Apps Script web app, and only the rows with **Show** ticked appear on the site. Setup, approving notes and changing the script: [guestbook/SETUP.md](guestbook/SETUP.md).
 
-- To publish a comment, add a ❤️ reaction from the repository owner's account. Remove your heart to withdraw it. After an edit, review the new text and remove and reapply the heart to approve it again.
-- The **Publish guestbook** workflow checks every 15 minutes and on edits or deletions. To refresh sooner, [run it manually](https://github.com/Irumii727/irumii727.github.io/actions/workflows/guestbook.yml). GitHub scheduling and caching may delay updates.
-- The workflow reads up to 1,000 recent comments and checks the first 100 hearts per comment. It skips hidden comments, bots, links, mentions, repeated text and messages over 140 characters. It keeps up to 24 unique notes, one per account. The public guestbook branch stores approved usernames, messages and dates. Older versions remain in Git history.
-- If moving to another repository, update the thread link in index.html, the feed in js/guestbook.js and the issue number in scripts/guestbook.mjs and the workflow.
+- The web app link goes in `guestbookUrl` in `js/config.js`. While it is empty, the form shows the mailbox as closed.
+- `js/guestbook-rules.js` and `guestbook/Code.gs` check the same limits. Change both together.
 
 ## Publish changes
 
