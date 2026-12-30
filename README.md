@@ -60,7 +60,7 @@ The Refresh ReAnime stats workflow reads the public activity page twice a day an
 
 ## maimai scores and photos
 
-The Refresh maimai scores workflow reads my maimai DX NET pages five times a day and writes the rating, play count, Best 50 and photo album to the maimai-data branch. It stays off until two repository secrets are set: see [maimai/SETUP.md](maimai/SETUP.md). The numbers in `js/config.js` are the fallback, and photos listed there keep their captions.
+The Refresh maimai scores workflow reads my maimai DX NET pages five times a day and writes the rating, play count, Best 50 and photo album to the maimai-data branch. It stays off until the SEGA_CLAL repository secret is set: see [maimai/SETUP.md](maimai/SETUP.md). The numbers in `js/config.js` are the fallback, and photos listed there keep their captions.
 
 ## GitHub high scores
 
