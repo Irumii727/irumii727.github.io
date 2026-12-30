@@ -71,7 +71,7 @@ export function parseRecent(html) {
 }
 
 export function parsePhotos(html) {
-  return html.split(/<div class="m_10 p_5 f_0/).slice(1).map((b) => ({
+  return html.split(/<div class="\s*m_10 p_5 f_0/).slice(1).map((b) => ({
     song: decode(first(b, /black_block[^>]*>([\s\S]*?)<\/div>/) || "").replace(/\s+/g, " "),
     diff: DIFFS[first(b, /music_([a-z]+)_score_back/)],
     at: first(b, /(\d{4}\/\d\d\/\d\d\s+\d\d:\d\d)/)?.replace(/\s+/, " "),
