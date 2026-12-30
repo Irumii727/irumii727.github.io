@@ -1,5 +1,5 @@
 name: Refresh maimai scores
-# Off until the SEGA_ID and SEGA_PASSWORD secrets are set. See maimai/SETUP.md
+# Off until the SEGA_CLAL secret is set. See maimai/SETUP.md
 on:
   workflow_dispatch:
   schedule:
@@ -15,16 +15,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
-      SEGA_ID: ${{ secrets.SEGA_ID }}
-      SEGA_PASSWORD: ${{ secrets.SEGA_PASSWORD }}
+      SEGA_CLAL: ${{ secrets.SEGA_CLAL }}
     steps:
       - uses: actions/checkout@v4
-        if: env.SEGA_ID != ''
+        if: env.SEGA_CLAL != ''
       - uses: actions/setup-node@v4
-        if: env.SEGA_ID != ''
+        if: env.SEGA_CLAL != ''
         with: { node-version: 22 }
       - name: Get the last snapshot
-        if: env.SEGA_ID != ''
+        if: env.SEGA_CLAL != ''
         run: |
           if git ls-remote --exit-code --heads origin maimai-data; then
             git fetch --depth=1 origin refs/heads/maimai-data
@@ -33,10 +32,10 @@ jobs:
             git worktree add --orphan -b maimai-data "$RUNNER_TEMP/data"
           fi
       - name: Read my scores and photos
-        if: env.SEGA_ID != ''
+        if: env.SEGA_CLAL != ''
         run: node scripts/maimai.mjs "$RUNNER_TEMP/data"
       - name: Publish the snapshot on its own branch
-        if: env.SEGA_ID != ''
+        if: env.SEGA_CLAL != ''
         run: |
           cd "$RUNNER_TEMP/data"
           git add -A
