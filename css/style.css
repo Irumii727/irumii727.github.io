@@ -1966,6 +1966,14 @@ body:has(#ch8:not([hidden])) .mascot-dock { display: none; }
   margin: 0 0 18px; font: italic 800 clamp(1.8rem, 3vw, 2.35rem)/1.1 var(--f-caption); text-transform: uppercase;
 }
 .mail-paper label { display: block; font-weight: 800; margin-bottom: 5px; }
+.mail-opt { font-weight: 500; font-size: .85rem; color: var(--muted); }
+#mail-name {
+  display: block; width: 100%; margin-bottom: 16px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 0;
+  color: var(--ink); background: var(--paper); font: 700 1.1rem/1.4 var(--f-voice);
+}
+#mail-name::placeholder { color: #68655d; }
+/* a field people never see: bots fill it in and give themselves away */
+.mail-trap { position: absolute; left: -9999px; }
 #mail-draft {
   display: block; width: 100%; resize: vertical; min-height: 136px; padding: 8px 12px;
   color: var(--ink); font: 700 1.18rem/30px var(--f-voice);
@@ -1980,11 +1988,10 @@ body:has(#ch8:not([hidden])) .mascot-dock { display: none; }
   font: 700 1.13rem/1.2 var(--f-caption); text-transform: uppercase;
   border: 3px solid var(--ink); padding: 10px 5px; color: white; background: var(--ink); box-shadow: 3px 3px var(--accent);
 }
-.mail-actions a { background: white; color: var(--ink); box-shadow: 3px 3px var(--ink); }
 .mail-actions > :hover:not(:disabled) { background: #c91421; color: white; }
 .mail-actions button:disabled { color: #666; background: #eceae6; border-color: #888; box-shadow: none; cursor: default; }
 #mail-help:not(:empty) { margin-top: 13px; font-weight: 800; font-size: .92rem; }
-#mail-draft[aria-invalid="true"] ~ #mail-help { color: #b60713; }
+#mail-help.bad { color: #b60713; }
 .mail-paper p { font-size: .91rem; margin: 20px 0 0; border-top: 2px dotted #b8b4ac; padding-top: 12px; }
 #mail-count { font-size: 1rem; color: #b60713; }
 .mail-welcome {
