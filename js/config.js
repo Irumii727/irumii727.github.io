@@ -126,10 +126,10 @@ export const SITE = {
       facts: [
         ["Dan", "七段"],
         ["Class", "B5"],
-        ["Stars", "★ 188"],
+        ["Stars", "★ 217"],
         ["Total plays", String(MAIMAI_PLAYS)],
         ["Best score", "Break The Speakers · 100.8898% SSS+"],
-        ["SSS+ / SSS / FC", "12 / 53 / 57"],
+        ["SSS+ / SSS / FC", "19 / 63 / 68"],
       ] },
     { title: "Fortnite", genre: "Battle royale", by: "Epic Games",
       image: "assets/games/top10/fortnite.webp", art: ["https://www.fortnite.com/"] },
