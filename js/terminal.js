@@ -128,12 +128,14 @@ async function run(raw) {
 export function open() {
   panel.classList.add("open");
   panel.setAttribute("aria-hidden", "false");
+  panel.inert = false;
   setTimeout(() => input.focus(), 50);
   unlock("terminal");
 }
 export function close() {
   panel.classList.remove("open");
   panel.setAttribute("aria-hidden", "true");
+  panel.inert = true; // Tab skips it while it is closed
   input.blur();
 }
 export const toggle = () => (panel.classList.contains("open") ? close() : open());

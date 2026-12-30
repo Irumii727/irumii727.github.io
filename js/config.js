@@ -4,9 +4,10 @@
 //  Everything marked "placeholder" is waiting for your real info.
 // =====================================================================
 
-// maimai numbers, used on the Top 10 card AND in the maimai corner: update them here, once.
-const MAIMAI_RATING = 13572;
-const MAIMAI_PLAYS = 332;
+// maimai numbers, used on the Top 10 card AND in the maimai corner. Once maimai/SETUP.md is done they update by
+// themselves and these are only the fallback; until then, update them here.
+const MAIMAI_RATING = 13694;
+const MAIMAI_PLAYS = 369;
 
 export const SITE = {
   name: "Irumii",
@@ -127,7 +128,7 @@ export const SITE = {
         ["Class", "B5"],
         ["Stars", "★ 188"],
         ["Total plays", String(MAIMAI_PLAYS)],
-        ["Best score", "Break The Speakers · 100.7263% SSS+"],
+        ["Best score", "Break The Speakers · 100.8898% SSS+"],
         ["SSS+ / SSS / FC", "12 / 53 / 57"],
       ] },
     { title: "Fortnite", genre: "Battle royale", by: "Epic Games",
@@ -182,10 +183,74 @@ export const SITE = {
       { name: "QPower Station, Power Plant Mall", area: "Rockwell",
         photo: { src: "assets/maimai/powerplant.jpg", by: "RFNirmala", license: "CC0", link: "https://commons.wikimedia.org/wiki/File:Rockwell_Power_Plant_Mall_C_(Dec_6,_2024).jpg" } },
     ],
+    // My Best 50: the charts that make up the rating. Each row is
+    //   [song, difficulty, "DX" or "STD", chart constant, achievement %, rating points, "FC" / "FC+" / "",
+    //    jacket file name in assets/maimai/jackets/ (without .webp), artist as credited in the game]
+    //   fresh: the 15 best from the current version · past: the 35 best from older versions. Together they add up to MAIMAI_RATING.
+    best50: {
+      date: "2026-12-30",
+      fresh: [
+        ["Break The Speakers", "EXPERT", "DX", 12.9, 100.8898, 290, "FC+", "cd7cdd7115f1ff5f", "DJ Myosuke"],
+        ["ZEUS", "EXPERT", "DX", 12.8, 100.6476, 288, "", "1b7f907d0295f73b", "DÉ DÉ MOUSE & KAJI"],
+        ["うたかたよいかないで", "MASTER", "DX", 13.2, 100.3643, 286, "", "17b2fa631b0824d7", "HIMEHINA"],
+        ["Aegisfortia", "EXPERT", "DX", 12.7, 100.6952, 285, "FC+", "774cf029bb5a3469", "お月さま交響曲"],
+        ["Let's ミクササイズ！！", "EXPERT", "DX", 12.4, 100.8275, 279, "FC+", "08cbc4bd3390930d", "cosMo＠暴走P「Fit Boxing feat. 初音ミク -ミクといっしょにエクササイズ-」"],
+        ["LEMON MELON COOKIE", "Re:MASTER", "DX", 13.3, 99.7205, 279, "", "4231978adaae3582", "TAK"],
+        ["デンデラパーティーナイト", "MASTER", "DX", 13.4, 99.1694, 276, "", "d352008e0f49d5d9", "森羅万象"],
+        ["RE Aoharu", "MASTER", "DX", 13.7, 98.9399, 275, "", "21e5f789b15956f9", "Nor「ブルーアーカイブ -Blue Archive-」"],
+        ["サイエンス", "MASTER", "DX", 13.0, 99.9497, 274, "", "6ceb98c44af7be68", "MIMI"],
+        ["ヤミナベ!!!!", "EXPERT", "DX", 12.6, 100.2028, 272, "", "48b784c73d0cba6b", "cosMo＠暴走P"],
+        ["テトリス", "MASTER", "DX", 12.0, 100.8699, 270, "FC+", "9bba8b74ff4eab24", "柊マグネタイト"],
+        ["テトリス", "Re:MASTER", "DX", 13.7, 97.9492, 268, "", "9bba8b74ff4eab24", "柊マグネタイト"],
+        ["色彩過剰のダイアリーミュージック", "EXPERT", "DX", 12.7, 99.8941, 267, "FC", "e983556daa1209a7", "イロドリミドリ"],
+        ["愛♡スクリ～ム！", "Re:MASTER", "DX", 13.4, 98.3047, 267, "", "069d0198272b463e", "AiScReam[黒澤ルビィ(CV.降幡 愛)、上原歩夢(CV.大西亜玖璃)、若菜四季(CV.大熊和奏)]"],
+        ["殿ッ！？ご乱心！？", "EXPERT", "DX", 12.7, 99.6296, 266, "", "8b1d4ada02babe00", "Shu feat. 天羽しろっぷ"],
+      ],
+      past: [
+        ["FREEDOM DiVE (tpz Overcute Remix)", "EXPERT", "STD", 12.8, 100.8773, 288, "FC+", "cd0737f073f7c32c", "t+pazolite"],
+        ["ATLAS RUSH", "EXPERT", "DX", 12.6, 100.6081, 283, "FC", "499800c520a31d54", "kanone"],
+        ["氷滅の135小節", "EXPERT", "DX", 13.4, 99.8483, 282, "FC", "b28c21f0d14c6e26", "大国奏音"],
+        ["Xaleid◆scopiX", "EXPERT", "DX", 13.7, 99.0289, 282, "", "7bf12d9c7382a32c", "xi"],
+        ["ENERGY SYNERGY MATRIX", "EXPERT", "STD", 13.0, 100.3224, 281, "", "ad29b9d9b5fe0220", "Tanchiky"],
+        ["Xevel", "EXPERT", "STD", 12.9, 100.3094, 279, "FC", "a1a92cb034053e70", "Tatsh"],
+        ["空回りライブラリ", "MASTER", "DX", 12.8, 100.4529, 277, "", "143a62b2d78eca40", "雪乃イト"],
+        ["ヒバリ", "MASTER", "DX", 13.4, 99.0398, 276, "", "fed4dfdcc7c7554f", "HIMEHINA"],
+        ["Elemental Ethnic", "EXPERT", "DX", 12.7, 100.3611, 275, "FC", "d24d81a72fa103e9", "Yooh"],
+        ["エゴロック", "MASTER", "DX", 13.8, 98.4286, 275, "", "a0d49a6de0c2951d", "すりぃ"],
+        ["#狂った民族２ PRAVARGYAZOOQA", "EXPERT", "DX", 12.7, 100.191, 274, "FC", "1bde84ebe909f8bc", "DJ Raisei"],
+        ["きゅうくらりん", "MASTER", "DX", 13.7, 98.5746, 274, "", "89a9a20b498524c9", "いよわ"],
+        ["超最終鬼畜妹フランドール・S", "EXPERT", "DX", 12.6, 100.3626, 273, "FC", "6cf3e3f842e52194", "ビートまりお×まろん"],
+        ["バカ通信", "MASTER", "DX", 13.6, 98.9249, 273, "", "5826cc96ab759012", "isonosuke"],
+        ["Ref:rain (for 7th Heaven)", "MASTER", "DX", 14.0, 97.8533, 273, "", "3012b0903feb6e15", "カモメサノエレクトリックオーケストラ include Limonène"],
+        ["MarbleBlue.", "EXPERT", "DX", 12.9, 99.9987, 272, "FC", "297d6d7da385d698", "MisoilePunch♪"],
+        ["Λzure Vixen", "EXPERT", "DX", 13.2, 99.1909, 272, "", "52844a4b40958122", "かめりあ"],
+        ["エイプリルスター", "MASTER", "DX", 13.2, 99.3318, 272, "", "3a6c5504f3f68c11", "OSTER project"],
+        ["MYTH Re：LEASE", "EXPERT", "DX", 12.9, 99.8788, 271, "", "bf9cd35017832f93", "打打だいず Vs. Tanchiky Vs. uma Vs. モリモリあつし"],
+        ["きゅびずむ", "MASTER", "DX", 12.9, 99.9088, 271, "FC", "d4f287d89b9d0f60", "超てんちゃん"],
+        ["初音ミクの消失", "EXPERT", "DX", 12.0, 100.5561, 270, "FC", "1a02c2684d829331", "cosMo＠暴走P"],
+        ["Last Kingdom", "EXPERT", "DX", 12.5, 100.3242, 270, "FC+", "0f5e140d7b059b50", "USAO"],
+        ["愛包ダンスホール", "MASTER", "DX", 13.1, 99.1341, 270, "", "264d51b84676ad67", "HIMEHINA"],
+        ["Don't Fight The Music", "EXPERT", "DX", 12.8, 99.9169, 269, "", "2e9da84e3e523f2f", "黒魔"],
+        ["シカ色デイズ", "MASTER", "DX", 12.8, 99.6811, 269, "", "e4740daf60ccd1dc", "シカ部 [鹿乃子のこ (CV.潘めぐみ)、虎視虎子 (CV.藤田 咲)、虎視餡子 (CV.田辺留依)、馬車芽めめ (CV.和泉風花)]"],
+        ["オーバーライド", "MASTER", "DX", 13.4, 98.8921, 269, "", "7fc9d2db1826507b", "吉田夜世"],
+        ["ライアーダンサー", "MASTER", "DX", 13.1, 99.0464, 269, "", "3ecd712a72f9b81a", "マサラダ"],
+        ["スカーレット警察のゲットーパトロール24時", "MASTER", "DX", 13.5, 98.2108, 269, "", "5f9f0619083ebab0", "七条レタスグループ"],
+        ["OMAKENO Stroke", "MASTER", "DX", 13.8, 97.6616, 269, "", "d944767a84263966", "t+pazolite"],
+        ["Session High⤴", "MASTER", "STD", 12.8, 99.7579, 269, "", "e5e9134fbae3c1da", "イロドリミドリ「CHUNITHM」"],
+        ["BREaK! BREaK! BREaK!", "EXPERT", "DX", 12.8, 99.5252, 268, "", "91737a421106e7ca", "HiTECH NINJA vs Cranky"],
+        ["系ぎて", "EXPERT", "DX", 13.8, 97.0729, 267, "", "1ace9e4612c5e020", "rintaro soma"],
+        ["エータ・ベータ・イータ", "EXPERT", "DX", 12.4, 100.048, 267, "FC", "241ef09441315f33", "ルゼ"],
+        ["㋰責任集合体", "MASTER", "DX", 13.4, 98.4552, 267, "", "a53cf82eedd35750", "マサラダ"],
+        ["春嵐", "MASTER", "DX", 13.4, 98.2575, 267, "", "59ae73d58c1962d3", "john"],
+      ],
+    },
+    // Auto-added photos (maimai/SETUP.md): only ones taken on this day or later, minus the ids listed in hidePhotos
+    autoPhotosFrom: "2026-12-31",
+    hidePhotos: [],
     // album: my maimai photo album (the cab's end-of-song photo). Newest at the end; the site shows newest first.
     //   img: the file name in assets/maimai/album/ (without .webp; a "-sm" thumbnail sits next to it)
     //   diff: BASIC / ADVANCED / EXPERT / MASTER / Re:MASTER · score: my achievement % · place: 1 or 2 (in the 2-player sync; leave it out for a solo play)
-    //   rating: my DX rating shown on the photo
+    //   rating: my DX rating shown on the photo · fc: true, "FC" or "FC+" for a full combo
     album: [
       { date: "2026-10-21", song: "RE Aoharu", diff: "MASTER", level: "13+", score: 98.7772, place: 1, rating: 13361, img: "2026-10-21-re-aoharu" },
       { date: "2026-10-22", song: "うたかたよいかないで", diff: "MASTER", level: "13", score: 100.1117, place: 1, rating: 13382, img: "2026-10-22-utakata" },
@@ -203,6 +268,16 @@ export const SITE = {
       { date: "2026-12-11", song: "ヤミナベ!!!!", diff: "EXPERT", level: "12+", score: 99.5927, rating: 13559, img: "2026-12-11-yaminabe" },
       { date: "2026-12-11", song: "エイプリルスター", diff: "MASTER", level: "13", score: 98.6814, place: 1, rating: 13567, img: "2026-12-11-april-star" },
       { date: "2026-12-11", song: "Transcend Lights", diff: "MASTER", level: "13", score: 91.6767, place: 2, rating: 13572, img: "2026-12-11-transcend-lights" },
+      { date: "2026-12-29", song: "Ref:rain (for 7th Heaven)", diff: "MASTER", level: "14", score: 97.8533, place: 2, rating: 13601, img: "2026-12-29-refrain" },
+      { date: "2026-12-29", song: "Break The Speakers", diff: "EXPERT", level: "12+", score: 100.8898, fc: "FC+", rating: 13602, img: "2026-12-29-break-the-speakers" },
+      { date: "2026-12-29", song: "#狂った民族２ PRAVARGYAZOOQA", diff: "EXPERT", level: "12+", score: 99.6166, place: 1, rating: 13618, img: "2026-12-29-pravargyazooqa" },
+      { date: "2026-12-29", song: "Destr0yer", diff: "MASTER", level: "12+", score: 98.3012, place: 1, rating: 13624, img: "2026-12-29-destr0yer" },
+      { date: "2026-12-30", song: "INTJINTPENTJENTPINFJENFJINFPENFPISTJISFJESTJESFJESTPISTPISFPESFP", diff: "MASTER", level: "13", score: 96.7889, place: 2, rating: 13625, img: "2026-12-30-intj" },
+      { date: "2026-12-30", song: "デンデラパーティーナイト", diff: "MASTER", level: "13", score: 99.1694, rating: 13661, img: "2026-12-30-dendera" },
+      { date: "2026-12-30", song: "tape/stop/night", diff: "MASTER", level: "12+", score: 99.1372, place: 1, rating: 13661, img: "2026-12-30-tape-stop-night" },
+      { date: "2026-12-30", song: "Elemental Ethnic", diff: "EXPERT", level: "12+", score: 100.0556, place: 1, rating: 13678, img: "2026-12-30-elemental-ethnic" },
+      { date: "2026-12-30", song: "氷滅の135小節", diff: "EXPERT", level: "13", score: 99.6960, fc: "FC", rating: 13682, img: "2026-12-30-hyometsu" },
+      { date: "2026-12-30", song: "FREEDOM DiVE (tpz Overcute Remix)", diff: "EXPERT", level: "12+", score: 100.8773, fc: "FC+", rating: 13694, img: "2026-12-30-freedom-dive" },
     ],
   },
 
@@ -265,7 +340,9 @@ export const SITE = {
   // type shows as the tag. url and image are optional.
   // image example: "assets/workshop/my-render.png" (shows when the card is flipped)
   // credit: optional, if the project isn't 100% yours, e.g. "Model by X, textures by Y"
+  // Cards with "(placeholder)" in the title stay hidden until you fill them in.
   workshop: [
+    { title: "SolWatch", type: "TOOL", desc: "A Windows companion for Sol's RNG: rare biome alerts, merchant detection and biome history.", url: "https://github.com/Irumii727/SolWatch" },
     { title: "Roblox project (placeholder)", type: "GAME DEV", desc: "A game I'm building. Add a screenshot and link here.", url: "" },
     { title: "Blender render (placeholder)", type: "3D", desc: "A 3D scene or model I made.", url: "" },
     { title: "Video edit (placeholder)", type: "VIDEO", desc: "An edit, AMV or clip I cut.", url: "" },

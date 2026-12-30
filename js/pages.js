@@ -2,6 +2,7 @@
 //  Chapters 2–6 + Omake: built from js/config.js and the devlog folder.
 // =====================================================================
 import { SITE } from "./config.js";
+import { freshMaimai } from "./maimai.js";
 import { $, $$, esc, markdown } from "./util.js";
 import { guitarNote } from "./beat.js";
 import { mountDeck } from "./tapedeck.js";
@@ -237,15 +238,7 @@ export function renderMusic() {
 }
 
 // ---------------- Ch.4 game room ----------------
-export function renderGames() {
-  $("#games").innerHTML = `
-    <section id="dc-playing" aria-label="Now playing via Discord" hidden></section>
-    <header class="rank-head">
-      <h3 class="rank-title"><span>TOP</span> <span class="rank-ten"><svg viewBox="0 0 160 110" aria-hidden="true"><polygon class="burst-shadow" points="80,2 92,19 108,12 113,25 140,18 128,36 148,40 136,51 164,61 133,66 138,78 122,80 126,98 103,89 95,104 80,92 63,110 57,89 39,94 38,80 11,82 27,66 13,60 24,51 2,38 32,37 26,22 47,25 49,8 68,19"/><polygon points="80,2 92,19 108,12 113,25 140,18 128,36 148,40 136,51 164,61 133,66 138,78 122,80 126,98 103,89 95,104 80,92 63,110 57,89 39,94 38,80 11,82 27,66 13,60 24,51 2,38 32,37 26,22 47,25 49,8 68,19"/></svg><span>10</span></span></h3>
-      <p class="rank-say">what I'm playing these days</p>
-    </header>
-    <ol class="game-grid">
-      ${SITE.games.map((g, i) => `
+const gameCard = (g, i) => `
         <li data-game="${esc(g.title)}" class="game-card panel${g.featured ? " featured" : ""}" style="--tilt:${i % 2 ? 1.2 : -1.2}deg">
           ${g.image ? `<img class="game-img" src="${esc(g.image)}" alt="" width="460" height="215" loading="lazy" decoding="async">` : ""}
           ${g.rank && g.rank !== "—" ? `<span class="game-rank"><small>${esc(g.rankLabel || "MY RANK")}</small>${esc(g.rank)}</span>` : ""}
@@ -255,7 +248,33 @@ export function renderGames() {
           ${g.note ? `<p class="game-note">${esc(g.note)}</p>` : ""}
           ${g.facts?.length ? `<dl class="game-facts">${g.facts.map(([k, v]) => `<div><dt class="mono">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
           ${/maimai/i.test(g.title) && SITE.maimai ? `<button class="corner-link" type="button" data-goto-corner>enter the maimai corner ↓</button>` : ""}
-        </li>`).join("")}
+        </li>`;
+
+/** Newer maimai numbers arrived while the page was open: swap just those parts. */
+function refreshMaimai() {
+  const i = SITE.games.findIndex((g) => /maimai/i.test(g.title));
+  const card = $$("#games .game-card")[i];
+  if (card) card.outerHTML = gameCard(SITE.games[i], i);
+  $("#maimai-corner").outerHTML = maimaiCorner();
+  wireMaimai();
+}
+function wireMaimai() {
+  $("#games [data-goto-corner]")?.addEventListener("click", () => {
+    $("#maimai-corner").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  watchCorner();
+  wireAlbum();
+}
+
+export function renderGames() {
+  $("#games").innerHTML = `
+    <section id="dc-playing" aria-label="Now playing via Discord" hidden></section>
+    <header class="rank-head">
+      <h3 class="rank-title"><span>TOP</span> <span class="rank-ten"><svg viewBox="0 0 160 110" aria-hidden="true"><polygon class="burst-shadow" points="80,2 92,19 108,12 113,25 140,18 128,36 148,40 136,51 164,61 133,66 138,78 122,80 126,98 103,89 95,104 80,92 63,110 57,89 39,94 38,80 11,82 27,66 13,60 24,51 2,38 32,37 26,22 47,25 49,8 68,19"/><polygon points="80,2 92,19 108,12 113,25 140,18 128,36 148,40 136,51 164,61 133,66 138,78 122,80 126,98 103,89 95,104 80,92 63,110 57,89 39,94 38,80 11,82 27,66 13,60 24,51 2,38 32,37 26,22 47,25 49,8 68,19"/></svg><span>10</span></span></h3>
+      <p class="rank-say">what I'm playing these days</p>
+    </header>
+    <ol class="game-grid">
+      ${SITE.games.map(gameCard).join("")}
     </ol>
     ${maimaiCorner()}
     ${SITE.honorary?.length ? `
@@ -273,11 +292,8 @@ export function renderGames() {
     </section>` : ""}
     ${setupPanel()}`;
 
-  $("#games [data-goto-corner]")?.addEventListener("click", () => {
-    $("#maimai-corner").scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-  watchCorner();
-  wireAlbum();
+  wireMaimai();
+  freshMaimai().then((changed) => { if (changed) refreshMaimai(); });
 }
 
 /** MY SETUP: a photo card for each PC part, then any plain text lines. Hidden while there's nothing real to show. */
@@ -390,8 +406,41 @@ function maimaiCorner() {
             ${b.note ? `<i class="stamp-note">${esc(b.note)}</i>` : ""}
           </li>`).join("")}
       </ol>
+      ${bestCharts()}
       ${photoAlbum()}
     </section>`;
+}
+
+// Best 50: top five of each half up front, the rest behind a "show all" toggle
+function bestCharts() {
+  const best = SITE.maimai.best50;
+  if (!best) return "";
+  const sum = (list) => list.reduce((n, c) => n + c[5], 0);
+  const chart = (from) => ([song, diff, type, level, score, points, fc, jacket, artist], i) => `
+          <li class="chart chart-${diff.toLowerCase().replace(/[^a-z]/g, "")}">
+            <span class="chart-no mono">#${from + i}</span>
+            ${jacket ? `<img class="chart-jacket" src="${esc(jacket.startsWith("https://") ? jacket : `assets/maimai/jackets/${jacket}.webp`)}" alt="" title="${esc(song)} · ${esc(artist)}" width="120" height="120" loading="lazy" decoding="async">` : ""}
+            <b class="chart-song" lang="ja">${esc(song)}</b>
+            <span class="chart-pts">${points}</span>
+            <span class="chart-info mono"><span class="diff diff-${diff.toLowerCase().replace(/[^a-z]/g, "")}">${esc(diff)} ${level.toFixed(1)}</span>
+              ${type === "STD" ? `<span title="Standard chart">STD</span>` : ""}<span>${score.toFixed(4)}% <b>${rankOf(score)}</b></span>${fc ? `<b class="pol-fc">${esc(fc)}</b>` : ""}</span>
+          </li>`;
+  const half = (name, note, list, from) => `
+      <div class="best-half">
+        <h5><span>${name}</span> <small class="mono">${note} · ${sum(list)}</small></h5>
+        <ol class="charts">${list.slice(0, 5).map(chart(from)).join("")}</ol>
+        <details class="best-more">
+          <summary>show the other ${list.length - 5}</summary>
+          <ol class="charts" start="6">${list.slice(5).map(chart(from + 5)).join("")}</ol>
+        </details>
+      </div>`;
+  return `
+      <h4 class="sfx-title small mc-album-title"><span class="plate">BEST 50</span> <span class="title-sub">the charts my rating is made of</span></h4>
+      <p class="muted small mc-hint">As of ${albumDate(best.date)}. Points add up to ${sum(best.fresh) + sum(best.past)}. Jacket art © SEGA and each song's owners, <a href="#credits">credited in the afterword</a>.</p>
+      <div class="best-grid">
+        ${half("NEW", `best ${best.fresh.length} from this version`, best.fresh, 1)}
+        ${half("OLD", `best ${best.past.length} from before`, best.past, best.fresh.length + 1)}
+      </div>`;
 }
 
 // maimai rank from an achievement %, for the photo album captions
@@ -407,8 +456,8 @@ function albumCaption(p) {
     <b lang="ja">${esc(p.song)}</b>
     <span class="pol-tags">
       <span class="diff diff-${esc(p.diff.toLowerCase().replace(/[^a-z]/g, ""))}">${esc(p.diff)} ${esc(p.level)}</span>
-      <span class="mono pol-score">${p.score.toFixed(4)}% <b>${rankOf(p.score)}</b>${p.fc ? ` <b class="pol-fc">FC</b>` : ""}</span>
-      <span class="place p${p.place || "solo"}">${p.place ? (p.place === 1 ? "1ST" : "2ND") : "SOLO"}</span>
+      ${p.score ? `<span class="mono pol-score">${p.score.toFixed(4)}% <b>${rankOf(p.score)}</b>${p.fc ? ` <b class="pol-fc">${p.fc === true ? "FC" : esc(p.fc)}</b>` : ""}</span>
+      <span class="place p${p.place || "solo"}">${p.place ? (p.place === 1 ? "1ST" : "2ND") : "SOLO"}</span>` : ""}
     </span>
     ${p.rating ? `<span class="mono pol-rating">rating ${p.rating}</span>` : ""}`;
 }
@@ -418,7 +467,7 @@ function photoAlbum() {
   if (!shots.length) return "";
   const wins = shots.filter((p) => p.place === 1).length;
   const losses = shots.filter((p) => p.place === 2).length;
-  const solo = shots.length - wins - losses;
+  const solo = shots.filter((p) => p.score && !p.place).length;
   return `
       <h4 class="sfx-title small mc-album-title"><span class="plate">PHOTO ALBUM</span> <span class="title-sub">the cab snaps one after every song</span></h4>
       <p class="muted small mc-hint">${shots.length} photos · ${wins} won, ${losses} lost in 2-player sync${solo ? ` · ${solo} solo` : ""} · tap one to see it full size.</p>
@@ -426,7 +475,7 @@ function photoAlbum() {
         ${shots.map((p, n) => `
           <li class="polaroid" style="--r:${((n * 53) % 9) - 4}deg">
             <button type="button" class="pol-photo" data-album="${n}" aria-label="Open photo: ${esc(p.song)}, ${albumDate(p.date)}">
-              <img src="assets/maimai/album/${esc(p.img)}-sm.webp" alt="" width="528" height="297" loading="lazy" decoding="async">
+              <img src="${esc(p.src || `assets/maimai/album/${p.img}-sm.webp`)}" alt="" width="528" height="297" loading="lazy" decoding="async">
             </button>
             <div class="pol-cap">${albumCaption(p)}</div>
           </li>`).join("")}
@@ -435,28 +484,28 @@ function photoAlbum() {
 
 /** One viewer dialog (in index.html) for the whole album; its buttons are wired once. */
 let albumWired = false;
+let albumAt = 0;
 function wireAlbum() {
-  const shots = albumShots();
   const dlg = $("#album-view");
-  if (!shots.length || !dlg) return;
-  let at = 0;
+  if (!albumShots().length || !dlg) return;
   const show = (n) => {
-    at = (n + shots.length) % shots.length;
-    const p = shots[at];
-    $("#album-img").src = `assets/maimai/album/${p.img}.webp`;
+    const shots = albumShots();
+    albumAt = (n + shots.length) % shots.length;
+    const p = shots[albumAt];
+    $("#album-img").src = p.src || `assets/maimai/album/${p.img}.webp`;
     $("#album-img").alt = `maimai DX photo after ${p.song}, ${albumDate(p.date)}`;
     $("#album-cap").innerHTML = albumCaption(p);
-    $("#album-count").textContent = `${at + 1} / ${shots.length}`;
+    $("#album-count").textContent = `${albumAt + 1} / ${shots.length}`;
   };
   document.querySelectorAll("#games [data-album]").forEach((b) => b.addEventListener("click", () => { show(+b.dataset.album); dlg.showModal(); }));
   if (albumWired) return;
   albumWired = true;
-  $("#album-prev").addEventListener("click", () => show(at - 1));
-  $("#album-next").addEventListener("click", () => show(at + 1));
+  $("#album-prev").addEventListener("click", () => show(albumAt - 1));
+  $("#album-next").addEventListener("click", () => show(albumAt + 1));
   $("#album-close").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); }); // click the dark backdrop to close
   dlg.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); show(at + (e.key === "ArrowRight" ? 1 : -1)); }
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); show(albumAt + (e.key === "ArrowRight" ? 1 : -1)); }
   });
 }
 
@@ -481,7 +530,7 @@ export function renderWorkshop() {
   $("#workshop").innerHTML = `
     <p class="muted">Click a card to unlock it.</p>
     <div class="work-grid">
-      ${SITE.workshop.map((w, i) => `
+      ${SITE.workshop.filter((w) => !isPlaceholder(w.title)).map((w, i) => `
         <button class="work-card" style="--i:${i}">
           <div class="work-inner">
             <div class="work-front panel"><span class="lock">?</span><span class="mono">LOCKED · ${esc(w.type)}</span></div>
@@ -595,6 +644,10 @@ export async function renderCredits() {
     subHTML: `photo by ${esc(b.photo.by)} · ${licenseLink(b.photo.license)}`,
   }))) : "";
 
+  // one line per song: a chart can be in the Best 50 twice on two difficulties
+  const best = SITE.maimai?.best50;
+  const jackets = best ? [...new Map([...best.fresh, ...best.past].filter((c) => c[7]).map((c) => [c[0], c[8]]))] : [];
+
   const partPhotos = creditList(setupParts().filter((p) => p.img && p.by).map((p) => ({
     main: p.name,
     mainHTML: link(p.name, p.link),
@@ -649,6 +702,10 @@ export async function renderCredits() {
         Game screen, characters and frame © SEGA.</p>` : ""}</section>` : ""}
       ${setupParts().some((p) => p.img && p.by) ? `<section class="panel pad"><h4 class="sfx-title small"><span class="plate">MY SETUP PHOTOS</span></h4>
         <p class="small">Cut out and resized. Product names and logos belong to their makers; none of them sponsor this site.</p>${partPhotos}</section>` : ""}
+      ${jackets.length ? `<section class="panel pad"><h4 class="sfx-title small"><span class="plate">BEST 50 JACKETS</span></h4>
+        <p class="small">Jacket art from <b>${link("maimai DX", "https://maimai.sega.jp/song/")}</b>, © SEGA and each song's artists, illustrators, labels and game publishers. Shown small so you can recognise the song. Images and artist names via ${link("otoge-db", "https://github.com/zvuc/otoge-db")}.</p>
+        <details class="best-more"><summary>all ${jackets.length} songs</summary>${creditList(jackets.map(([song, artist]) => ({ main: song, sub: `Music: ${artist}` })))}</details>
+      </section>` : ""}
       ${extra.length ? `<section class="panel pad"><h4 class="sfx-title small"><span class="plate">OTHER CREDITS</span></h4>${creditList(extra.map((c) => ({
         main: c.what, sub: `© ${c.owner}${c.license ? ` · ${c.license}` : ""}`, subHTML: `© ${link(c.owner, c.url)}${c.license ? ` · ${esc(c.license)}` : ""}`,
       })))}</section>` : ""}
