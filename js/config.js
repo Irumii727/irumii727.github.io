@@ -18,6 +18,8 @@ export const SITE = {
     "Genshin Impact", "Honkai: Star Rail", "Dead by Daylight", "TEKKEN 8",
     "Marvel Rivals", "Muse Dash", "Hell Let Loose", "Rainbow Six Siege", "Persona 5 Royal",
     "Dying Light", "Hogwarts Legacy", "Ghostrunner", "Ghostrunner 2", "Umamusume: Pretty Derby"],
+  // Ch.8 guestbook: the web app link from guestbook/SETUP.md (ends in /exec). Empty = the mailbox shows as closed.
+  guestbookUrl: "https://script.google.com/macros/s/AKfycbwL7de2Z5UqpR0wtzgRGp-dUqGNVZcUrh_rWK7UMPvi6HfZgpq-AR703R5pkj1UQCs/exec",
   githubUser: "Irumii727",
   anilistUser: "IrumiiCh",
   // AniList titles marked 18+ are hidden from the public site. Set to true to show them.

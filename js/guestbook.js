@@ -1,27 +1,39 @@
 import { $ } from "./util.js";
 import { mountMascot } from "./mascot.js";
-import { clean, LIMIT, problem, validLogin } from "./guestbook-rules.js";
+import { SITE } from "./config.js";
+import { clean, LIMIT, nameProblem, problem } from "./guestbook-rules.js";
 
-const feed = "https://raw.githubusercontent.com/Irumii727/irumii727.github.io/guestbook/guestbook.json";
+// The mailbox is a Google Apps Script web app (guestbook/Code.gs). It only ever returns notes Irumii approved.
+const box = SITE.guestbookUrl;
 let notes = [], pending, loadedAt = 0, lastAttempt = 0;
 
 function readMail() {
+  if (!box) return Promise.resolve([]);
   if (pending) return pending;
   if (Date.now() - loadedAt < 60000) return Promise.resolve(notes);
   lastAttempt = Date.now();
-  pending = fetch(feed, { credentials: "omit", cache: "no-cache", signal: AbortSignal.timeout(8000) })
+  pending = fetch(box, { credentials: "omit", signal: AbortSignal.timeout(12000) })
     .then(response => {
       if (!response.ok) throw new Error("Mail unavailable");
       return response.json();
-    }).then(list => {
-      if (!Array.isArray(list)) throw new Error("Invalid feed");
-      notes = list.slice(0, 24).filter(n => validLogin(n?.name) && typeof n.text === "string"
-        && !problem(n.text) && /^\d{4}-\d\d-\d\d$/.test(n.date));
+    }).then(data => {
+      if (!Array.isArray(data?.notes)) throw new Error("Invalid feed");
+      notes = data.notes.slice(0, 24).filter(n => typeof n?.name === "string" && !nameProblem(n.name)
+        && typeof n.text === "string" && !problem(n.text) && /^\d{4}-\d\d-\d\d$/.test(n.date));
       loadedAt = Date.now();
       return notes;
     }).catch(() => { notes = []; return null; })
     .finally(() => { pending = null; });
   return pending;
+}
+
+// A plain text body keeps this a "simple" request: Apps Script can't answer the browser's preflight check.
+async function sendMail(note) {
+  const response = await fetch(box, {
+    method: "POST", credentials: "omit", signal: AbortSignal.timeout(20000),
+    headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(note),
+  });
+  return response.json();
 }
 
 const hints = [
@@ -54,7 +66,7 @@ export function coverMail(delay = 2600) {
     const bubble = $("#cover-chat");
     const guest = featureGuest && notes.length ? notes[nextGuest++ % notes.length] : null;
     featureGuest = !guest;
-    $("b", bubble).textContent = guest ? "@" + guest.name : "Inku";
+    $("b", bubble).textContent = guest ? guest.name : "Inku";
     const words = guest ? [...guest.text] : [];
     $("span", bubble).textContent = guest
       ? words.slice(0, 66).join("").trimEnd() + (words.length > 66 ? "…" : "")
@@ -71,7 +83,7 @@ function letter({ name, text, date }) {
   quote.className = "mail-bubble";
   quote.textContent = text;
   const by = document.createElement("b");
-  by.textContent = "@" + name;
+  by.textContent = name;
   const when = document.createElement("time");
   when.dateTime = date;
   when.textContent = new Date(date + "T00:00:00Z").toLocaleDateString("en-US",
@@ -84,38 +96,46 @@ async function paintMail() {
   const list = await readMail();
   $("#mail-list").replaceChildren(...(list || []).map(letter));
   $("#mail-count").textContent = list?.length ? String(list.length).padStart(2, "0") : "";
-  $("#mail-status").textContent = !list ? "Reader mail is unavailable. You can still sign on GitHub."
+  $("#mail-status").textContent = !list ? "Reader mail didn’t load. Give it another try."
     : list.length ? "" : "Be the first to sign this volume!";
   $("#mail-retry").hidden = !!list;
 }
 
 export function initGuestbook() {
   mountMascot($("#mail-inku"));
-  const draft = $("#mail-draft"), copy = $("#mail-copy"), help = $("#mail-help");
+  const name = $("#mail-name"), draft = $("#mail-draft"), send = $("#mail-send"), help = $("#mail-help");
+  let sending = false;
   function update() {
     const n = [...clean(draft.value)].length;
-    const error = problem(draft.value);
+    const badName = nameProblem(name.value), badText = problem(draft.value);
     $("#mail-counter").textContent = n + " / " + LIMIT;
-    copy.disabled = !!error;
-    help.textContent = n ? error : "";
-    draft.setAttribute("aria-invalid", String(!!(n && error)));
-    copy.textContent = "1. Copy note";
+    send.disabled = !box || sending || !!badName || !!badText;
+    help.textContent = !box ? "The mailbox is closed for now. Come back soon!" : badName || (n ? badText : "");
+    help.classList.toggle("bad", !!box && !!help.textContent);
+    name.setAttribute("aria-invalid", String(!!badName));
+    draft.setAttribute("aria-invalid", String(!!(n && badText)));
   }
+  name.addEventListener("input", update);
   draft.addEventListener("input", update);
   update();
-  copy.addEventListener("click", async () => {
-    const message = clean(draft.value);
-    if (problem(message)) return;
+  $("#mail-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (send.disabled) return;
+    sending = true;
+    send.disabled = true;
+    send.textContent = "Sending…";
+    let result;
     try {
-      await navigator.clipboard.writeText(message);
-      if (clean(draft.value) !== message) return;
-      copy.textContent = "Copied ✓";
-      help.textContent = "Paste your note in the GitHub thread and click Comment.";
+      result = await sendMail({ name: clean(name.value), text: clean(draft.value), website: $("#mail-website").value });
     } catch {
-      draft.focus();
-      draft.select();
-      help.textContent = "Copy the selected text, then paste it in the GitHub thread.";
+      result = { ok: false, error: "That didn’t send. Your note is still here, so try again." };
     }
+    sending = false;
+    send.textContent = "Send it";
+    if (result?.ok) draft.value = "";
+    update();
+    help.classList.toggle("bad", !result?.ok);
+    help.textContent = result?.ok ? "Got it! Your note shows up once Irumii approves it." : result?.error || "That didn’t send. Try again.";
   });
   $("#mail-retry").addEventListener("click", paintMail);
   function sync() {
