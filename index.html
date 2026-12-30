@@ -7,11 +7,21 @@
   <meta name="description" content="Irumii's manga-ink rhythm site: live anime & manga progress, guitar, games, game dev and vibe-coded experiments.">
   <meta property="og:title" content="IRUMII · Vol. 2026">
   <meta property="og:description" content="A manga-ink rhythm site. Press START.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://irumii727.github.io/">
+  <meta property="og:image" content="https://irumii727.github.io/assets/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="IRUMII, Vol. 2026: Inku dancing in headphones on a manga cover">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://irumii727.github.io/">
   <meta name="theme-color" content="#111111">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow+Condensed:ital,wght@0,700;1,800&family=Comic+Neue:wght@700&family=DM+Mono:wght@400;500&family=Dela+Gothic+One&family=Nunito:wght@400..1000&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+  <!-- fonts load in the background so the cover shows up right away -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow+Condensed:ital,wght@0,700;1,800&family=Comic+Neue:wght@700&family=DM+Mono:wght@400;500&family=Dela+Gothic+One&family=Nunito:wght@400..1000&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow+Condensed:ital,wght@0,700;1,800&family=Comic+Neue:wght@700&family=DM+Mono:wght@400;500&family=Dela+Gothic+One&family=Nunito:wght@400..1000&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap"></noscript>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -41,7 +51,7 @@
       </div>
       <div class="bunting" id="cover-bunting" hidden aria-hidden="true"></div>
       <h1 class="cover-name" data-text="IRUMII">IRUMII</h1>
-      <p class="cover-sub" id="cover-sub"></p>
+      <p class="cover-sub" id="cover-sub">anime · manga · guitar · games · vibe-code</p>
       <p class="cover-aside">I did this out of boredom btw during December</p>
       <div class="cover-art">
         <div id="cover-chat" class="mail-bubble" hidden><b></b><span></span></div>
@@ -214,7 +224,7 @@
   </div>
 
   <!-- ===================== TERMINAL ===================== -->
-  <div class="terminal" id="terminal" aria-hidden="true">
+  <div class="terminal" id="terminal" aria-hidden="true" inert>
     <div class="term-head mono"><span>INKU-TERM v0.1</span><button id="term-close" aria-label="Close terminal">✕</button></div>
     <div class="term-out mono" id="term-out"></div>
     <form class="term-form mono" id="term-form" autocomplete="off">

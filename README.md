@@ -40,6 +40,7 @@ js/presence.js      Ch.1–4 live Discord presence via Lanyard
 js/github.js        Ch.7 cached GitHub scoreboard
 js/guestbook.js     Ch.8 reader mail and cover dialogue
 js/pages.js         Ch.2–6 + bonus chapter
+js/maimai.js        Ch.4 live maimai scores and photos
 js/terminal.js      the ~ terminal
 js/mascot.js        Inku
 js/beat.js          the beat clock + all synthesized sounds
@@ -56,6 +57,10 @@ Chapters 1–4 share one Lanyard connection while visible. Set `discordId` in `j
 Chapter 1 reads the latest 50 public events directly from Re:Anime. Comments and other activity appear in separate lists, refreshed every two minutes while the chapter is open. The watching banner follows the public Re:Anime presence connection and hides when no viewing session is confirmed. Neither comments nor live status are saved in the repository.
 
 The Refresh ReAnime stats workflow reads the public activity page twice a day and writes aggregate counts to the reanime-stats branch. Run it manually from Actions to refresh sooner. Chapter 1 falls back to the bundled snapshot when the branch is unavailable. Run `node scripts/reanime.mjs` with Node 22+ from the site root to refresh that copy. No account cookies or tokens are needed.
+
+## maimai scores and photos
+
+The Refresh maimai scores workflow reads my maimai DX NET pages five times a day and writes the rating, play count, Best 50 and photo album to the maimai-data branch. It stays off until two repository secrets are set: see [maimai/SETUP.md](maimai/SETUP.md). The numbers in `js/config.js` are the fallback, and photos listed there keep their captions.
 
 ## GitHub high scores
 
