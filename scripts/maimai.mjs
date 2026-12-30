@@ -1,5 +1,5 @@
 // Reads my own maimai DX NET pages (international) and writes one public snapshot for the site.
-// Usage: node scripts/maimai.mjs <output folder>     needs SEGA_ID and SEGA_PASSWORD in the environment
+// Usage: node scripts/maimai.mjs <output folder>     needs SEGA_CLAL (the login cookie) in the environment
 // maimai DX NET has no public API, so this signs in like a browser. It only reads pages: it changes nothing on the account.
 // Page layout notes come from minty99/maistats and rezaa-cmV6YWE/performai-api (MIT).
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -138,22 +138,22 @@ async function page(path) {
   if (url.includes("/error/") || url.includes("common_auth") || /ERROR CODE|Please login again/.test(html)) throw new Error("maimai DX NET didn't open " + (path || "the home page"));
   return html;
 }
-async function signIn(sid, password) {
-  await get(`${GATE}?site_id=maimaidxex&redirect_url=${encodeURIComponent(NET)}&back_url=https://maimai.sega.com/`);
-  const { url } = await get(GATE + "/sid?retention=1", {
-    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ sid, password, retention: "1" }).toString(),
-  });
-  if (!url.startsWith(NET) || url.includes("/error/")) throw new Error("SEGA ID sign-in didn't work. Check the SEGA_ID and SEGA_PASSWORD secrets.");
+/** Trades the long-lived login cookie for a fresh session. Works for every way of signing in, Facebook included. */
+async function signIn(clal) {
+  jar.set(new URL(GATE).hostname + " clal", clal);
+  const { url } = await get(`${GATE}?site_id=maimaidxex&redirect_url=${encodeURIComponent(NET)}&back_url=https://maimai.sega.com/`);
+  if (url.includes("/error/")) throw new Error("maimai DX NET is closed or having trouble. It will try again next time.");
+  if (!url.startsWith(NET)) throw new Error("SEGA didn't accept the login cookie. Copy a new one into the SEGA_CLAL secret (maimai/SETUP.md).");
 }
 
 async function main(out) {
-  const { SEGA_ID, SEGA_PASSWORD } = process.env;
-  if (!SEGA_ID || !SEGA_PASSWORD) { console.log("SEGA_ID and SEGA_PASSWORD aren't set yet, so there is nothing to do."); return; }
+  const clal = (process.env.SEGA_CLAL || "").trim().replace(/^clal=/, "");
+  if (!clal) { console.log("SEGA_CLAL isn't set yet, so there is nothing to do."); return; }
+  if (!/^[\w.~+/=-]{20,}$/.test(clal)) throw new Error("SEGA_CLAL doesn't look like the login cookie. Copy only its value (maimai/SETUP.md).");
   await mkdir(out + "/photos", { recursive: true });
   const old = existsSync(out + "/maimai.json") ? JSON.parse(await readFile(out + "/maimai.json", "utf8")) : { album: [] };
 
-  await signIn(SEGA_ID, SEGA_PASSWORD);
+  await signIn(clal);
   const player = parsePlayer(await page("playerData/"));
   const [fresh, past] = parseBest(await page("home/ratingTargetMusic/"));
   if (!fresh.length || !past.length) throw new Error("The Best 50 page came back empty. Nothing was changed.");
